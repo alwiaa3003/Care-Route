@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+
+# Builds
+dist/
+build/
+coverage/
+*.tsbuildinfo
+.vite/
+
+# Secrets and local config (never commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Data: raw downloads and large intermediates are reproducible via the pipeline
+data/raw/
+data/interim/
+data/processed/
+data/osrm/
+!data/README.md
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
+.vscode/*
+!.vscode/extensions.json
+
+# Logs
+*.log
+npm-debug.log*

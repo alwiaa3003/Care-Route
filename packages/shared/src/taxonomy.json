@@ -1,0 +1,104 @@
+{
+  "$comment": "Single source of truth for CareRoute categories, services and evidence levels. Read by the TypeScript packages and by the Python pipeline. Changing a code here requires a database migration.",
+  "evidenceLevels": [
+    {
+      "code": "verified",
+      "rank": 3,
+      "label": "Verified",
+      "description": "Confirmed by a current third-party verification with a validity date (for example a valid NHSRC LaQshya certificate)."
+    },
+    {
+      "code": "reported",
+      "rank": 2,
+      "label": "Reported by source",
+      "description": "Stated by the data source (for example an OpenStreetMap speciality tag or the facility's own name). Not independently verified."
+    },
+    {
+      "code": "expected",
+      "rank": 1,
+      "label": "Expected under national norms",
+      "description": "Public facilities of this type are expected to provide this service under national guidelines. Not confirmed for this facility; staffing shortfalls are common."
+    },
+    {
+      "code": "unknown",
+      "rank": 0,
+      "label": "Not verified",
+      "description": "No information about this service at this facility."
+    }
+  ],
+  "categories": [
+    { "code": "sub_centre", "label": "Sub-centre / Ayushman Arogya Mandir", "level": "primary", "public": true, "description": "Health Sub-centre or Health & Wellness Centre (Ayushman Arogya Mandir) staffed by ANMs or a Community Health Officer." },
+    { "code": "phc", "label": "Primary Health Centre", "level": "primary", "public": true, "description": "Rural or urban Primary Health Centre (PHC / UPHC)." },
+    { "code": "chc", "label": "Community Health Centre", "level": "secondary", "public": true, "description": "Community Health Centre (including state equivalents such as Rural Hospitals)." },
+    { "code": "sub_district_hospital", "label": "Sub-district hospital", "level": "secondary", "public": true, "description": "Sub-district, sub-divisional, taluk or area hospital." },
+    { "code": "district_hospital", "label": "District hospital", "level": "secondary", "public": true, "description": "District or civil hospital." },
+    { "code": "medical_college", "label": "Medical college / tertiary hospital", "level": "tertiary", "public": null, "description": "Medical college hospital or other tertiary-care institution." },
+    { "code": "hospital", "label": "Hospital", "level": "secondary", "public": null, "description": "Hospital whose level in the public health system is not stated by the source (often private)." },
+    { "code": "maternity_home", "label": "Maternity home", "level": "primary", "public": null, "description": "Maternity or nursing home, or birthing centre." },
+    { "code": "clinic", "label": "Clinic", "level": "primary", "public": null, "description": "Clinic, dispensary, polyclinic or doctor's practice." },
+    { "code": "diagnostic_centre", "label": "Diagnostic centre", "level": "diagnostic", "public": null, "description": "Pathology laboratory or imaging centre." },
+    { "code": "other", "label": "Other health facility", "level": "other", "public": null, "description": "Health facility whose type is not specified by the source." }
+  ],
+  "services": [
+    { "code": "general_care", "label": "General healthcare", "demandGroup": "women_all", "description": "General outpatient consultation." },
+    { "code": "gynaecology", "label": "Gynaecology", "demandGroup": "women_15_49", "description": "Care for conditions of the female reproductive system." },
+    { "code": "maternity", "label": "Maternity care", "demandGroup": "women_15_49", "description": "Antenatal, delivery and postnatal care." },
+    { "code": "obstetrics", "label": "Obstetrics", "demandGroup": "women_15_49", "description": "Specialist obstetric care, including emergency obstetric care and caesarean section where available." },
+    { "code": "diagnostics", "label": "Diagnostic testing", "demandGroup": "women_all", "description": "Laboratory tests and/or imaging." },
+    { "code": "cervical_screening", "label": "Cervical cancer screening", "demandGroup": "women_30_64", "description": "Screening for cervical cancer (for example visual inspection with acetic acid, Pap smear or HPV testing)." },
+    { "code": "breast_health", "label": "Breast health", "demandGroup": "women_30_64", "description": "Breast examination, breast cancer screening or breast clinic services." },
+    { "code": "emergency", "label": "Emergency services", "demandGroup": "women_all", "description": "Emergency department or 24-hour casualty services." }
+  ],
+  "demandGroups": [
+    { "code": "women_all", "label": "All women and girls", "worldpopBands": [0, 1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90] },
+    { "code": "women_15_49", "label": "Women aged 15-49", "worldpopBands": [15, 20, 25, 30, 35, 40, 45] },
+    { "code": "women_30_64", "label": "Women aged 30-64", "worldpopBands": [30, 35, 40, 45, 50, 55, 60], "note": "Closest 5-year bands to the national screening target of 30-65 years." }
+  ],
+  "analysis": {
+    "$comment": "Documented, configurable accessibility parameters (see docs/methodology.md). Travel-time thresholds in minutes.",
+    "thresholds": {
+      "default": { "good": 30, "limited": 60, "basis": "60 minutes is the access benchmark used by Weiss et al. (2020)." },
+      "emergency": { "good": 60, "limited": 120, "basis": "2-hour access benchmark of the Lancet Commission on Global Surgery (2015)." },
+      "obstetrics": { "good": 60, "limited": 120, "basis": "2-hour access benchmark of the Lancet Commission on Global Surgery (2015), whose bellwether procedures include caesarean section." }
+    },
+    "districtClass": {
+      "goodShareWithinGood": 0.8,
+      "poorShareWithinLimitedBelow": 0.5,
+      "basis": "A district is 'good' when at least 80% of the relevant women live within the 'good' threshold (mirroring the Lancet Commission's 80% coverage target), 'poor' when fewer than 50% live within the 'limited' threshold, otherwise 'limited'."
+    },
+    "e2sfca": {
+      "catchmentMinutes": 60,
+      "bands": [
+        { "upTo": 15, "weight": 1.0 },
+        { "upTo": 30, "weight": 0.68 },
+        { "upTo": 60, "weight": 0.22 }
+      ],
+      "basis": "Enhanced two-step floating catchment area (Luo & Qi 2009) with Gaussian-derived step weights 1.00 / 0.68 / 0.22."
+    },
+    "clusters": {
+      "epsKm": 5,
+      "minWomen": 5000,
+      "minCellWomen": 25,
+      "evidenceGapShare": 0.5,
+      "mappingGapCoverage": 0.5,
+      "highConfidenceCoverage": 0.8,
+      "basis": "Population-weighted DBSCAN: a core cell needs at least minWomen relevant women within epsKm. Cells with fewer than minCellWomen relevant women are excluded as essentially uninhabited."
+    },
+    "h3Resolution": 6
+  },
+  "emergencyNumbers": [
+    { "number": "112", "shortLabel": "Emergency", "label": "National emergency number", "scope": "All of India" },
+    { "number": "108", "shortLabel": "Ambulance", "label": "Emergency ambulance", "scope": "Most states" },
+    { "number": "102", "shortLabel": "Pregnancy transport", "label": "Free transport for pregnant women and sick infants (JSSK)", "scope": "Most states" }
+  ],
+  "normExpectations": {
+    "$comment": "Services that public facilities of a category are expected to offer under national norms. Applied only to facilities identified as public facilities of that category. Always stored with evidence level 'expected', never as confirmation.",
+    "rules": [
+      { "category": "district_hospital", "services": ["general_care", "maternity", "obstetrics", "gynaecology", "emergency", "diagnostics"], "sourceCode": "iphs_2022", "detail": "IPHS 2022 Vol. I: every district hospital is expected to provide labour and delivery, specialist obstetrics & gynaecology, 24x7 emergency and diagnostic services." },
+      { "category": "sub_district_hospital", "services": ["general_care", "maternity", "emergency", "diagnostics"], "sourceCode": "iphs_2022", "detail": "IPHS 2022 Vol. I: sub-district hospitals are expected to provide delivery care, emergency and diagnostic services." },
+      { "category": "chc", "services": ["general_care", "maternity", "emergency", "diagnostics"], "sourceCode": "iphs_2022", "detail": "IPHS 2022 Vol. II: community health centres are expected to provide 24x7 delivery care, emergency care and laboratory services. Specialist shortfalls at CHCs are large: on 31 March 2025, rural CHCs had 1,270 obstetrician-gynaecologists in position for 5,663 CHCs (Health Dynamics of India 2024-25, Table 62)." },
+      { "category": "phc", "services": ["general_care", "diagnostics", "cervical_screening", "breast_health"], "sourceCode": "mohfw_ncd_screening", "detail": "IPHS 2022 Vol. III and MoHFW NCD screening guidelines: PHCs are expected to provide basic laboratory tests and screening of women aged 30-65 for cervical cancer (VIA) and breast cancer (clinical breast examination)." },
+      { "category": "sub_centre", "services": ["breast_health"], "sourceCode": "mohfw_ncd_screening", "detail": "Comprehensive Primary Health Care at Ayushman Arogya Mandir sub-centres includes population-based screening including clinical breast examination for women aged 30-65." }
+    ]
+  }
+}

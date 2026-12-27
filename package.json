@@ -1,0 +1,41 @@
+{
+  "name": "careroute",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "CareRoute: women's healthcare accessibility and infrastructure intelligence platform for India.",
+  "license": "UNLICENSED",
+  "workspaces": [
+    "packages/shared",
+    "apps/api",
+    "apps/web"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "db:up": "docker compose --env-file .env -f infra/docker-compose.yml up -d db",
+    "db:down": "docker compose --env-file .env -f infra/docker-compose.yml down",
+    "db:migrate": "node-pg-migrate up -m db/migrations --envPath .env --migration-file-language sql",
+    "db:migrate:down": "node-pg-migrate down -m db/migrations --envPath .env --migration-file-language sql",
+    "db:migrate:test": "node scripts/migrate-test-db.mjs",
+    "dev:api": "npm run dev -w @careroute/api",
+    "dev:web": "npm run dev -w @careroute/web",
+    "build": "npm run build -w @careroute/shared && npm run build -w @careroute/api && npm run build -w @careroute/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint .",
+    "test": "npm run test --workspaces --if-present",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "dotenv": "^18.0.10",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "node-pg-migrate": "^9.0.1",
+    "pg": "^8.23.1",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0"
+  }
+}

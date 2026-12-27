@@ -1,0 +1,88 @@
+/*
+ * CareRoute design tokens (light theme only; see docs/design.md).
+ * Data colours were checked with the dataviz palette validator (ordinal checks: monotone lightness,
+ * adjacent step >= 0.06 L, light end >= 2:1 against both the card and the paper surface).
+ */
+:root {
+  color-scheme: light;
+
+  /* Surfaces and ink */
+  --paper: #faf7f2;
+  --surface: #ffffff;
+  --surface-sunken: #f3efe8;
+  --ink: #1d1b18;
+  --ink-2: #5f5a53;
+  --ink-3: #6f6a62;
+  --line: #e6e0d6;
+  --line-strong: #cfc7ba;
+  --focus: #1d5c57;
+
+  /* Brand: a deep teal for actions and links; never used to encode data */
+  --brand: #1d5c57;
+  --brand-strong: #164a46;
+  --brand-wash: #e4efec;
+
+  /* Emergency (reserved): only for emergency information */
+  --emergency: #b3261e;
+  --emergency-strong: #8f1d17;
+  --emergency-wash: #fbeceb;
+
+  /* Caution notes (estimates, unverified data) */
+  --caution-ink: #6b4a00;
+  --caution-wash: #fdf3dc;
+  --caution-line: #ecd59b;
+
+  /* Evidence level (ordinal, blue): verified > reported > expected; unknown is neutral */
+  --ev-verified: #02468b;
+  --ev-reported: #337bd0;
+  --ev-expected: #8ab4ea;
+  --ev-unknown: #a39e95;
+
+  /* Access burden (ordinal, terracotta): light = little burden, dark = most */
+  --acc-good: #ec9c7d;
+  --acc-limited: #ca653c;
+  --acc-poor: #943b12;
+  --acc-nodata: #dcd6cc;
+
+  /* Sequential burden ramp for continuous measures (lightest step means "near zero") */
+  --seq-1: #fbe2d9;
+  --seq-2: #f0b9a4;
+  --seq-3: #df8d6d;
+  --seq-4: #c76239;
+  --seq-5: #a24112;
+  --seq-6: #732b09;
+
+  /* Neutral single-series chart colour */
+  --chart-1: #2b7a73;
+  --chart-grid: #ebe6de;
+  --chart-axis: #c9c1b4;
+
+  /* Type */
+  --font-serif: "Source Serif 4 Variable", "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-sans: "Public Sans Variable", "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.375rem;
+  --text-hero: clamp(2.25rem, 4.2vw, 3.5rem);
+
+  /* Space, radius, elevation */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 16px;
+  --shadow-1: 0 1px 2px rgba(29, 27, 24, 0.06), 0 1px 1px rgba(29, 27, 24, 0.04);
+  --shadow-2: 0 6px 24px rgba(29, 27, 24, 0.08), 0 1px 3px rgba(29, 27, 24, 0.06);
+  --content-width: 72rem;
+  --header-height: 3.75rem;
+}
