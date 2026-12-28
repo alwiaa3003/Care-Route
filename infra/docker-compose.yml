@@ -1,6 +1,3 @@
-# CareRoute local infrastructure.
-#   docker compose -f infra/docker-compose.yml up -d db            # PostGIS only
-#   docker compose -f infra/docker-compose.yml --profile routing up -d   # + self-hosted OSRM
 name: careroute
 
 services:
@@ -30,7 +27,6 @@ services:
       retries: 20
     restart: unless-stopped
 
-  # Self-hosted OSRM (optional). Prepare data first with infra/osrm/prepare.sh.
   osrm-car:
     image: ghcr.io/project-osrm/osrm-backend:v6.0.0
     container_name: careroute-osrm-car

@@ -1,15 +1,3 @@
-"""Build the canonical facility table from extracted OSM candidates.
-
-Steps: inclusion rules -> normalisation -> coordinate validation and
-state/district assignment -> duplicate detection and survivorship -> service
-evidence (source-reported + norm-based 'expected') -> stable IDs -> outputs.
-
-Outputs (data/processed):
-  facilities.parquet, facility_services.parquet, facility_source_records.parquet,
-  duplicate_candidates.parquet, excluded_records.parquet, places.parquet
-and data/interim/facilities_summary.json (counts used in the data-quality report).
-"""
-
 from __future__ import annotations
 
 import json
@@ -28,22 +16,18 @@ from .normalize import FacilityRecord, apply_state_level_name, inclusion, normal
 from .validate import basic_coordinate_problem, precision_m, shared_coordinate_keys
 
 log = logging.getLogger(__name__)
-NAMESPACE = uuid.UUID("6f1c2b8e-3d0a-4b8e-9a5e-1c2d3e4f5a6b")  # CareRoute facility id namespace
+NAMESPACE = uuid.UUID("6f1c2b8e-3d0a-4b8e-9a5e-1c2d3e4f5a6b")
 
 
 def facility_uuid(source_code: str, source_record_id: str) -> str:
-    """Stable id derived from the representative source record, so URLs survive pipeline reruns."""
     return str(uuid.uuid5(NAMESPACE, f"{source_code}:{source_record_id}"))
 
 
 def _priority(f: FacilityRecord) -> float:
-    # Prefer community-mapped positions over the 2019 import (documented +/-200 m), outlines over points,
-    # and more complete records.
     return f.completeness() + (0.5 if not f.imported_government_record else 0) + (0.2 if f.osm_type != "node" else 0)
 
 
 def _merge(records: list[FacilityRecord]) -> tuple[FacilityRecord, list[str]]:
-    """Survivorship: the first record is the representative; missing fields are filled from the others."""
     rep = records[0]
     flags: list[str] = []
     for other in records[1:]:
@@ -63,8 +47,6 @@ def _merge(records: list[FacilityRecord]) -> tuple[FacilityRecord, list[str]]:
         rep.claims.extend(c for c in other.claims if (c.service, c.available) not in existing)
     if len(records) > 1:
         flags.append("merged_duplicate_records")
-    # A positive and a negative claim for the same service from different records: keep both; the
-    # database view resolves them (negative wins unless verified).
     return rep, flags
 
 
@@ -86,7 +68,6 @@ def build_facilities() -> dict:
     india = gpd.read_parquet(PROCESSED_DIR / "india.parquet")
     summary: dict = {"osm_candidates": len(raw)}
 
-    # 1. Inclusion and normalisation ------------------------------------------------
     excluded: list[dict] = []
     records: list[FacilityRecord] = []
     for row in raw.itertuples(index=False):
@@ -103,7 +84,6 @@ def build_facilities() -> dict:
                                    osm_type=row.osm_type, area_m2=area, timestamp=row.timestamp))
     log.info("included %d of %d candidates", len(records), len(raw))
 
-    # 2. Spatial validation and assignment -------------------------------------------
     pts = gpd.GeoDataFrame({"i": range(len(records))},
                            geometry=gpd.points_from_xy([r.lon for r in records], [r.lat for r in records]), crs=4326)
     inside = gpd.sjoin(pts, india[["geometry"]], how="left", predicate="within")
@@ -117,7 +97,7 @@ def build_facilities() -> dict:
     dj = dj[~dj.index.duplicated()]
 
     shared = shared_coordinate_keys([(r.lon, r.lat) for r in records])
-    relabelled: Counter[str] = Counter()  # facilities given their level from the state's own naming
+    relabelled: Counter[str] = Counter()
     kept: list[int] = []
     flags: dict[int, list[str]] = {}
     for i, r in enumerate(records):
@@ -147,7 +127,6 @@ def build_facilities() -> dict:
     summary["level_from_state_name"] = dict(relabelled)
     log.info("levels from state-specific names: %s", dict(relabelled))
 
-    # 3. Duplicates -------------------------------------------------------------------
     recs = [records[i] for i in kept]
     clusters, decisions = find_duplicates(
         [r.name_normalised for r in recs], [r.category for r in recs],
@@ -214,10 +193,7 @@ def build_facilities() -> dict:
 
     facilities = pd.DataFrame(fac_rows)
     services = pd.DataFrame(svc_rows)
-    # Normalise 'source_code' for expected claims, which carry their own source.
     services["source_code"] = services["source_code"].fillna("osm")
-    # One row per (facility, service, source), matching the database key. If merged records from the same
-    # source disagree, the explicit "not available" statement is kept.
     services = (services.sort_values("available", kind="stable")
                 .drop_duplicates(["facility_id", "service", "source_code"], keep="first"))
     dups = pd.DataFrame(dup_rows).drop_duplicates(["facility_a", "facility_b"]) if dup_rows else pd.DataFrame(
@@ -259,7 +235,7 @@ def build_places(states: gpd.GeoDataFrame, districts: gpd.GeoDataFrame) -> int:
         name_en = (tags.get("name:en") or "").strip() or None
         search_name = normalise_name(f"{name_en or ''} {name}")
         if not search_name:
-            continue  # names with no letters or digits ("---") cannot be searched for
+            continue
         pop = tags.get("population", "").replace(",", "").strip()
         rows.append({"osm_id": f"n{r.osm_id}", "name": name, "name_en": name_en,
                      "search_name": search_name, "place_type": tags.get("place"),

@@ -21,7 +21,6 @@ interface Props {
   onClose: () => void;
 }
 
-/** Side-by-side travel comparison for up to three facilities, using one routing table request. */
 export function ComparePanel({ origin, items, mode, service, onRemove, onClose }: Props) {
   const ids = items.map((i) => i.facility.id);
   const query = useQuery({

@@ -68,7 +68,6 @@ export interface Thresholds {
 }
 export interface EmergencyNumber {
   number: string;
-  /** One or two words, for narrow screens. */
   shortLabel: string;
   label: string;
   scope: string;
@@ -87,11 +86,8 @@ interface Taxonomy {
       epsKm: number;
       minWomen: number;
       minCellWomen: number;
-      /** "Data gap" (confirmed scope) when at least this share of women is within reach of norm-expected services. */
       evidenceGapShare: number;
-      /** "Data gap" when fewer than this share of the relevant public facilities are mapped (official counts). */
       mappingGapCoverage: number;
-      /** "High" confidence needs at least this share of the relevant public facilities mapped. */
       highConfidenceCoverage: number;
       basis: string;
     };

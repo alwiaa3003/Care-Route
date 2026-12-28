@@ -2,22 +2,14 @@ import type { LatLon, Profile, RouteResult, RoutingProvider, TableResult } from 
 import { RoutingUnavailableError } from "./types.js";
 
 export interface GuardOptions {
-  /** Minimum gap between request starts, across all users (FOSSGIS policy: at most 1 per second). */
   minIntervalMs: number;
-  /** Requests allowed to wait for a slot; beyond this, fail fast and let the caller fall back. */
   maxQueue: number;
-  /** Consecutive failures that open the circuit. */
   failureThreshold: number;
-  /** How long the circuit stays open before one trial request is allowed. */
   openMs: number;
   now?: () => number;
   sleep?: (ms: number) => Promise<void>;
 }
 
-/**
- * Wraps a provider with a global throttle, a bounded queue and a circuit breaker, so that a slow or
- * failing routing server degrades to the labelled estimate quickly instead of piling up requests.
- */
 export class GuardedProvider implements RoutingProvider {
   readonly name: string;
   private nextSlot = 0;

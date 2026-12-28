@@ -134,8 +134,6 @@ table {
   margin-bottom: var(--space-2);
 }
 
-/* ---- App shell ---------------------------------------------------------------------------- */
-
 .app {
   min-height: 100vh;
   display: flex;
@@ -176,8 +174,6 @@ table {
   display: none;
 }
 
-/* On a phone the full labels wrap to four lines; short ones keep the strip to one or two. Screen readers
-   still get the full label, which is only hidden visually. */
 @media (max-width: 600px) {
   .emergency-strip__inner {
     gap: var(--space-1) var(--space-3);
@@ -275,7 +271,6 @@ table {
   color: #fff;
 }
 
-/* The indigo focus ring would vanish on the indigo header and footer. */
 .site-header :focus-visible,
 .site-footer :focus-visible {
   outline-color: var(--accent);
@@ -365,8 +360,6 @@ table {
   }
 }
 
-/* ---- Page layout -------------------------------------------------------------------------- */
-
 .page {
   max-width: var(--content-width);
   margin: 0 auto;
@@ -438,7 +431,6 @@ table {
   box-shadow: none;
 }
 
-/* On reading pages cards are flat tinted blocks; emergency cards keep their own colours. */
 .page .card:not(.emergency-card) {
   border: 0;
   background: var(--surface-sunken);
@@ -455,8 +447,6 @@ table {
   font-size: var(--text-sm);
   color: var(--ink-2);
 }
-
-/* ---- Controls ----------------------------------------------------------------------------- */
 
 .btn {
   display: inline-flex;
@@ -664,8 +654,6 @@ table {
   accent-color: var(--brand);
 }
 
-/* ---- Notes and states --------------------------------------------------------------------- */
-
 .note {
   display: flex;
   gap: var(--space-3);
@@ -739,8 +727,6 @@ table {
   }
 }
 
-/* ---- Badges ------------------------------------------------------------------------------- */
-
 .badge {
   display: inline-flex;
   align-items: center;
@@ -774,8 +760,6 @@ table {
   border-color: var(--line);
   color: var(--brand-strong);
 }
-
-/* ---- Tables ------------------------------------------------------------------------------- */
 
 .table-wrap {
   overflow-x: auto;
@@ -841,8 +825,6 @@ dl.facts dd {
   overflow-wrap: anywhere;
 }
 
-/* ---- Map ---------------------------------------------------------------------------------- */
-
 .map {
   position: relative;
   width: 100%;
@@ -851,13 +833,11 @@ dl.facts dd {
   background: #eef0ec;
 }
 
-/* More specific than MapLibre's own .maplibregl-map { position: relative }, which would collapse it. */
 .map > .map__canvas {
   position: absolute;
   inset: 0;
 }
 
-/* Bottom centre, above the attribution: the legend owns the top-left corner and the zoom buttons the top-right. */
 .map__status {
   position: absolute;
   left: 50%;
@@ -971,8 +951,6 @@ dl.facts dd {
   font-size: 11px;
 }
 
-/* ---- Meters (share within thresholds) ---------------------------------------------------- */
-
 .meter-list {
   list-style: none;
   margin: 0;
@@ -1020,8 +998,6 @@ dl.facts dd {
   }
 }
 
-/* ---- Stat tiles --------------------------------------------------------------------------- */
-
 .stat-row {
   display: grid;
   gap: var(--space-4);
@@ -1057,8 +1033,6 @@ dl.facts dd {
   color: var(--ink-2);
   margin-top: var(--space-2);
 }
-
-/* ---- Charts ------------------------------------------------------------------------------- */
 
 .chart-card header {
   display: flex;

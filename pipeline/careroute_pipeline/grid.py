@@ -1,11 +1,3 @@
-"""The 1 km analysis grid shared by the population and accessibility steps.
-
-The grid uses EPSG:7755 (WGS 84 / India NSF LCC), the national conformal
-projection, so that every cell is 1 km x 1 km and travel costs can be
-computed with a constant cell size. Scale distortion is within a few percent
-across India; this is documented as a limitation.
-"""
-
 from __future__ import annotations
 
 import json

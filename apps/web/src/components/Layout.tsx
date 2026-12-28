@@ -12,7 +12,6 @@ const NAV = [
 
 export function Layout() {
   const location = useLocation();
-  // The mobile menu is open only on the page where it was opened, so following a link closes it.
   const [openOn, setOpenOn] = useState<string | null>(null);
   const open = openOn === location.pathname;
 

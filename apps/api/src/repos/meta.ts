@@ -24,7 +24,6 @@ export async function currentRun(db: Db): Promise<AnalysisRun | null> {
   return r ? { id: r.id, createdAt: r.created_at.toISOString(), parameters: r.parameters, inputs: r.inputs } : null;
 }
 
-/** The official counts the clusters' data coverage was assessed against, as recorded by the pipeline run. */
 function officialCounts(run: AnalysisRun): string | null {
   const clusters = run.inputs.clusters;
   if (typeof clusters !== "object" || clusters === null) return null;

@@ -20,9 +20,8 @@ def test_summary_ignores_pairs_without_a_usable_route():
 
 def test_summary_reports_ratio_and_threshold_agreement():
     s = summarise(_df([30, 50, 70, 100], [20, 40, 50, 80]))
-    assert abs(s["median_ratio_model_to_osrm"] - 1.325) <= 0.01  # ratios 1.5, 1.25, 1.4, 1.25
+    assert abs(s["median_ratio_model_to_osrm"] - 1.325) <= 0.01
     assert s["share_within_factor_1_5"] == 1.0
-    # 70 vs 50 minutes falls on opposite sides of 60; the other three agree.
     assert s["agree_on_60_minute_threshold"] == 0.75
     assert s["spearman"] == 1.0
 

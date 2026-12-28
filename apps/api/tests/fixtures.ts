@@ -1,7 +1,3 @@
-/**
- * Test fixtures for the API integration tests. Every name is prefixed "Test" so fixture rows can never be
- * mistaken for real data; they exist only in the separate test database (TEST_DATABASE_URL).
- */
 import { CATEGORIES, SERVICES } from "@careroute/shared";
 import pg from "pg";
 import { createApp } from "../src/app.js";
@@ -131,7 +127,6 @@ export async function seed(db: Db): Promise<void> {
   );
 }
 
-/** Routing provider for tests: 2 minutes per straight-line km, or always failing. */
 export class FakeProvider implements RoutingProvider {
   readonly name = "test router";
   calls = 0;

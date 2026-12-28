@@ -1,19 +1,3 @@
-"""Check the modelled travel times against real road routes.
-
-The accessibility analysis uses cost-distance over the Malaria Atlas Project 2020 motorised friction
-surface. This step compares those modelled times with OSRM driving routes for a seeded random sample of
-(populated cell, facility) pairs:
-
-1. Pick random usable facilities (allopathic, open to the public).
-2. Run the same cost-distance from each facility over a window around it, and pick populated cells in
-   four travel-time bands (5-30, 30-60, 60-120 and 120-180 modelled minutes).
-3. Ask OSRM for the driving route from each cell centre to the facility, at most one request a second
-   (the public FOSSGIS server's limit), with an identifying User-Agent.
-
-Outputs ``data/interim/travel_validation.csv`` (one row per pair) and ``travel_validation.json``
-(summary). Only cell centres and facility positions are sent; no personal data is involved.
-"""
-
 from __future__ import annotations
 
 import json
@@ -37,9 +21,9 @@ log = logging.getLogger(__name__)
 DEFAULT_OSRM = "https://routing.openstreetmap.de/routed-car"
 DEFAULT_USER_AGENT = "CareRoute/0.1 (open-source healthcare accessibility project)"
 BANDS = [(5, 30), (30, 60), (60, 120), (120, 180)]
-WINDOW_CELLS = 150          # 150 km either side: enough for 3 hours of modelled motorised travel
-MAX_SNAP_M = 2_000          # a cell centre more than 2 km from any road is reported but not compared
-MIN_INTERVAL_S = 1.1        # FOSSGIS usage policy: at most one request per second
+WINDOW_CELLS = 150
+MAX_SNAP_M = 2_000
+MIN_INTERVAL_S = 1.1
 SEED = 20261226
 
 
@@ -62,7 +46,6 @@ def _osrm_route(session: requests.Session, base: str, a: tuple[float, float], b:
 
 
 def sample_pairs(n_pairs: int, seed: int = SEED) -> pd.DataFrame:
-    """Seeded sample of (cell, facility) pairs with their modelled motorised minutes."""
     grid = Grid.load()
     mask = read_raster(interim("mask_india.tif")) == 1
     friction = read_raster(interim("friction_motorised.tif")).astype("float64")
@@ -110,7 +93,6 @@ def sample_pairs(n_pairs: int, seed: int = SEED) -> pd.DataFrame:
 
 
 def summarise(df: pd.DataFrame, threshold: float = 60.0) -> dict:
-    """Agreement between modelled and routed minutes, over pairs with a usable route."""
     ok = df[df["compared"]].copy()
     if ok.empty:
         return {"pairs": len(df), "compared": 0}

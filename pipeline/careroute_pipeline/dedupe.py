@@ -1,20 +1,3 @@
-"""Conservative duplicate detection for facility records.
-
-Duplicates arise mainly when the same facility is mapped twice in OSM (for
-example a point and a building outline, or a 2019 government import next to
-an existing community-mapped point). Wrongly merging two real facilities is
-worse than leaving a duplicate, so:
-
-* only pairs within ``MAX_PAIR_DISTANCE_M`` are compared;
-* names must agree closely after normalisation, and must not differ in a
-  discriminating word (e.g. "women", "eye", "ayurvedic", a number);
-* categories must be compatible;
-* clusters are grown greedily from the strongest pairs, and a record joins a
-  cluster only if it is compatible with *every* member (no chaining).
-
-Borderline pairs are reported as ``needs_review`` and are NOT merged.
-"""
-
 from __future__ import annotations
 
 import math
@@ -48,7 +31,6 @@ def categories_compatible(a: str, b: str) -> bool:
         return True
     for group in (HOSPITAL_GROUP, PRIMARY_GROUP, DIAGNOSTIC_GROUP):
         if a in group and b in group:
-            # Different explicit public levels are different facilities (a CHC is not a district hospital).
             explicit = {"district_hospital", "sub_district_hospital", "chc", "phc", "sub_centre", "medical_college"}
             if a in explicit and b in explicit:
                 return False
@@ -69,7 +51,6 @@ def discriminating_conflict(name_a: str, name_b: str) -> str | None:
 
 
 def name_similarity(a: str, b: str) -> float:
-    """Strict similarity: token-sort ratio, so 'district hospital' vs 'district women hospital' scores < 100."""
     if not a or not b:
         return 0.0
     return float(fuzz.token_sort_ratio(a, b))
@@ -81,7 +62,7 @@ class PairDecision:
     j: int
     distance_m: float
     similarity: float
-    decision: str  # 'merge' | 'needs_review' | 'kept_separate'
+    decision: str
     reason: str
 
 
@@ -127,7 +108,6 @@ def candidate_pairs(lons: np.ndarray, lats: np.ndarray, radius_m: float = MAX_PA
 def find_duplicates(names: list[str], categories: list[str], lons: np.ndarray, lats: np.ndarray,
                     identifiers: list[str | None] | None = None,
                     priority: list[float] | None = None) -> tuple[list[list[int]], list[PairDecision]]:
-    """Return (clusters, decisions). Each cluster lists record indices; the first is the representative."""
     n = len(names)
     identifiers = identifiers or [None] * n
     priority = priority or [0.0] * n

@@ -87,7 +87,7 @@ describe("facilities", () => {
   it("filters by bbox, service and evidence", async () => {
     const all = await request(app).get("/api/v1/facilities?bbox=77.9,19.9,78.1,20.1");
     expect(all.status).toBe(200);
-    expect(all.body.items).toHaveLength(6); // the far hospital is outside the box
+    expect(all.body.items).toHaveLength(6);
     const verified = await request(app).get("/api/v1/facilities?service=maternity&minEvidence=verified");
     expect(verified.body.items.map((f: { id: string }) => f.id).sort()).toEqual([IDS.districtHospital, IDS.farHospital]);
     const dh = verified.body.items.find((f: { id: string }) => f.id === IDS.districtHospital);
@@ -154,13 +154,12 @@ describe("recommendations", () => {
     const res = await request(app).post("/api/v1/recommendations").send(body);
     expect(res.status).toBe(200);
     expect(res.headers["cache-control"]).toBe("no-store");
-    // Nearest option (expected) and the nearest verified option are both recommended.
     expect(res.body.recommended.map((r: { facility: { id: string } }) => r.facility.id)).toEqual([IDS.phcNear, IDS.districtHospital]);
     const others = res.body.others.map((r: { facility: { id: string } }) => r.facility.id);
-    expect(others).toContain(IDS.maternityHome); // dominated: reported but farther than a verified option
-    expect(others).toContain(IDS.esic); // restricted eligibility: listed, never recommended
+    expect(others).toContain(IDS.maternityHome);
+    expect(others).toContain(IDS.esic);
     expect(others).not.toContain(IDS.ayush);
-    expect(others).not.toContain(IDS.farHospital); // beyond the search radius
+    expect(others).not.toContain(IDS.farHospital);
     const dh = res.body.recommended[1];
     expect(dh.travel.method).toBe("road_route");
     expect(dh.reasons.map((r: { type: string }) => r.type)).toEqual(expect.arrayContaining(["service_evidence", "travel", "tradeoff"]));
@@ -270,7 +269,7 @@ describe("insights", () => {
   it("serves clusters with explanations and nearest facilities", async () => {
     const res = await request(app).get("/api/v1/insights/clusters?service=maternity&mode=motorised&scope=confirmed");
     const p = res.body.features[0].properties;
-    expect(res.body.features[0].geometry.type).toBe("Point"); // footprints come from /tiles/clusters
+    expect(res.body.features[0].geometry.type).toBe("Point");
     expect(p).toMatchObject({ label: "underserved", confidence: "medium", womenAffected: 6000, states: ["Test State"] });
     expect(p.nearestFacilities[0]).toEqual({
       facilityId: IDS.farHospital, name: "Test Far Hospital", category: "district_hospital",
@@ -284,7 +283,6 @@ describe("insights", () => {
   });
 });
 
-/** The z/x/y of the slippy-map tile containing a point. */
 function tileAt(lon: number, lat: number, z: number): string {
   const n = 2 ** z;
   const x = Math.floor(((lon + 180) / 360) * n);

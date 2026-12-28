@@ -4,9 +4,7 @@ import { z } from "zod";
 import type { Db } from "../db.js";
 import { HttpError } from "../errors.js";
 
-/** Below this zoom, facilities are aggregated into grid clusters instead of individual points. */
 export const DETAIL_MIN_ZOOM = 9;
-/** Hexagons (~36 km² each) are only served from this zoom (a z5 tile is ~600 KB); coarser views use districts. */
 export const ACCESS_MIN_ZOOM = 6;
 const MAX_ZOOM = 16;
 const WORLD_M = 40_075_016.685_578_5;
@@ -28,7 +26,6 @@ const comboTileQuery = z.object({
   scope: evidenceScope.default("confirmed"),
 });
 
-/** Small in-memory LRU for rendered tiles (they contain only public, aggregate data). */
 class TileCache {
   private map = new Map<string, Buffer>();
   private bytes = 0;
@@ -78,7 +75,6 @@ function parseTile(req: Request, minZoom = 0): TileCoord {
   return { z, x, y };
 }
 
-/** Tile envelope in Web Mercator and in WGS84 (for index-assisted filtering), for SQL params $1..$3. */
 const BOUNDS = `(SELECT ST_TileEnvelope($1, $2, $3) AS env, ST_Transform(ST_TileEnvelope($1, $2, $3), 4326) AS env4326) b`;
 
 async function renderTile(db: Db, key: string, sql: string, params: unknown[]): Promise<Buffer> {
@@ -97,7 +93,6 @@ function sendTile(res: import("express").Response, tile: Buffer): void {
   res.send(tile);
 }
 
-/** Vector tile routes; mounted at /api/v1/tiles. */
 export function tilesRouter(db: Db): Router {
   const r = Router();
 
@@ -124,7 +119,6 @@ export function tilesRouter(db: Db): Router {
                  FROM facilities f CROSS JOIN ${BOUNDS} ${evidenceJoin}
                 WHERE ${where.join(" AND ")}) t`;
     } else {
-      // About 28 groups across a tile: dense enough to show the pattern, sparse enough to read.
       const cell = WORLD_M / 2 ** z / 28;
       sql = `SELECT ST_AsMVT(t, 'facility_clusters', ${EXTENT}, 'geom') AS mvt FROM (
                SELECT ST_AsMVTGeom(ST_Centroid(ST_Collect(p.g)), (SELECT ST_TileEnvelope($1, $2, $3)), ${EXTENT}, 64, true) AS geom,
@@ -139,12 +133,9 @@ export function tilesRouter(db: Db): Router {
     sendTile(res, await renderTile(db, key, sql, params));
   });
 
-  // Cluster footprints for the current analysis run; properties are joined client-side by id from
-  // /insights/clusters, so the tile carries only what styling needs.
   r.get("/clusters/:z/:x/:y.mvt", async (req, res) => {
     const { z, x, y } = parseTile(req);
     const q = comboTileQuery.parse(req.query);
-    // One tile unit, in degrees. Simplifying before reprojection is ~200x faster than after it.
     const tolerance = (360 / 2 ** z / EXTENT).toFixed(7);
     const sql = `SELECT ST_AsMVT(t, 'clusters', ${EXTENT}, 'geom', 'id') AS mvt FROM (
                    SELECT * FROM (
@@ -159,7 +150,6 @@ export function tilesRouter(db: Db): Router {
     sendTile(res, await renderTile(db, key, sql, [z, x, y, q.service, q.mode, q.scope]));
   });
 
-  // H3 resolution-6 accessibility hexagons for the current analysis run.
   r.get("/access/:z/:x/:y.mvt", async (req, res) => {
     const { z, x, y } = parseTile(req, ACCESS_MIN_ZOOM);
     const q = comboTileQuery.parse(req.query);

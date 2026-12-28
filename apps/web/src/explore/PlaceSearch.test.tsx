@@ -3,7 +3,6 @@ import userEvent from "@testing-library/user-event";
 import { renderPage, stubFetch } from "../test/render";
 import { PlaceSearch } from "./PlaceSearch";
 
-// Fictional places and facilities for the test.
 function stubSearch() {
   return stubFetch({
     "GET /places": () => ({

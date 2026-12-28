@@ -13,12 +13,10 @@ export { formatKm, formatMinutes } from "@careroute/shared";
 const exact = new Intl.NumberFormat("en-IN");
 const compact = new Intl.NumberFormat("en-IN", { notation: "compact", compactDisplay: "long", maximumFractionDigits: 1 });
 
-/** Exact count with Indian digit grouping (1,21,927). */
 export function formatCount(n: number | null | undefined): string {
   return n === null || n === undefined || !Number.isFinite(n) ? "–" : exact.format(Math.round(n));
 }
 
-/** Rounded population figure ("1.6 million"); used for modelled estimates, which are not exact. */
 export function formatPeople(n: number | null | undefined): string {
   if (n === null || n === undefined || !Number.isFinite(n)) return "–";
   return n < 10_000 ? exact.format(Math.round(n / 10) * 10) : compact.format(n);
@@ -33,7 +31,6 @@ const dateFmt = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short
 
 export function formatDate(value: string | null | undefined): string {
   if (!value) return "unknown";
-  // Plain dates (YYYY-MM-DD) are calendar dates, not instants: format them without a timezone shift.
   const d = /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T12:00:00`) : new Date(value);
   return Number.isNaN(d.getTime()) ? value : dateFmt.format(d);
 }
@@ -57,12 +54,10 @@ export const SCOPE_LABELS = {
 } as const;
 export const SCOPE_SHORT = { confirmed: "Confirmed only", including_expected: "Incl. expected" } as const;
 
-/** "Gynaecology" -> "gynaecology", but keeps acronyms. */
 export function lowerFirst(s: string): string {
   return /^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s;
 }
 
-/** Short forms for chart axes, where a long name would wrap into its neighbours. Full names stay in tooltips and tables. */
 const STATE_SHORT: Record<string, string> = {
   "Andaman and Nicobar Islands": "Andaman & Nicobar",
   "Dadra and Nagar Haveli and Daman and Diu": "DNH & Daman & Diu",

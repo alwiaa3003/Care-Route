@@ -39,7 +39,6 @@ export function createApp({ db, travel, config, logger }: AppDeps): Express {
   app.use(
     pinoHttp({
       logger,
-      // No query strings, bodies or client addresses in logs.
       serializers: {
         req: (req: { id: unknown; method: string; url: string }) => ({ id: req.id, method: req.method, path: pathOnly(req.url) }),
         res: (res: { statusCode: number }) => ({ statusCode: res.statusCode }),
@@ -51,7 +50,6 @@ export function createApp({ db, travel, config, logger }: AppDeps): Express {
   app.use(cors({ origin: config.CORS_ORIGIN, methods: ["GET", "POST"], maxAge: 600 }));
   app.use(
     compression({
-      // Vector tiles are uncompressed protobuf and shrink well; the default filter skips their type.
       filter: (req, res) =>
         String(res.getHeader("Content-Type") ?? "").startsWith("application/vnd.mapbox-vector-tile") ||
         compression.filter(req, res),
@@ -59,7 +57,6 @@ export function createApp({ db, travel, config, logger }: AppDeps): Express {
   );
   app.use(express.json({ limit: "10kb" }));
 
-  // Map tiles are requested in bursts while panning, so they get their own, larger allowance.
   app.use("/api/v1/tiles", limiter(config.RATE_LIMIT_PER_MIN * 8, "Too many map requests. Please wait a moment."), tilesRouter(db));
   app.use("/api/v1", limiter(config.RATE_LIMIT_PER_MIN, "Too many requests. Please wait a minute and try again."));
   const routingLimiter = limiter(

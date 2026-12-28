@@ -246,7 +246,7 @@ class TestStateLevelNames:
         assert (r.category, r.ownership) == ("hospital", "unknown")
         rule = apply_state_level_name(r, "Maharashtra")
         assert rule is not None and "termed as Rural Hospital" in rule.source
-        assert (r.category, r.ownership) == ("chc", "public")  # public by level, so norm-expected services apply
+        assert (r.category, r.ownership) == ("chc", "public")
 
     def test_rule_is_state_specific(self):
         r = _rec("Rural Hospital")
@@ -258,7 +258,6 @@ class TestStateLevelNames:
         bphc = _rec("Mangolkote Block Primary Health Centre")
         assert bphc.category == "phc"
         assert apply_state_level_name(bphc, "West Bengal") is not None and bphc.category == "chc"
-        # Elsewhere a block PHC stays a PHC.
         assert state_level_name("phc", "public", {"name": "Mangolkote Block Primary Health Centre"}, "Bihar") is None
 
     def test_government_directory_type_counts_as_the_name(self):

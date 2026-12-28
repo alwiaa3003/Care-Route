@@ -11,8 +11,6 @@ CREATE TYPE access_class AS ENUM ('good', 'limited', 'poor', 'no_data');
 CREATE TYPE evidence_scope AS ENUM ('confirmed', 'including_expected');
 CREATE TYPE medicine_system AS ENUM ('allopathic', 'ayush', 'unknown');
 
--- Provenance ----------------------------------------------------------------
-
 CREATE TABLE data_sources (
   id            smallserial PRIMARY KEY,
   code          text NOT NULL UNIQUE CHECK (code ~ '^[a-z0-9_]+$'),
@@ -38,8 +36,6 @@ CREATE TABLE pipeline_runs (
   summary        jsonb NOT NULL DEFAULT '{}'::jsonb
 );
 
--- Geography -----------------------------------------------------------------
-
 CREATE TABLE states (
   id        smallserial PRIMARY KEY,
   lgd_code  integer UNIQUE,
@@ -61,8 +57,6 @@ CREATE TABLE districts (
 CREATE INDEX districts_geom_gix ON districts USING gist (geom);
 CREATE INDEX districts_state_idx ON districts (state_id);
 
--- Reference vocabularies (seeded from packages/shared/src/taxonomy.json) ------
-
 CREATE TABLE facility_categories (
   code        text PRIMARY KEY CHECK (code ~ '^[a-z0-9_]+$'),
   label       text NOT NULL,
@@ -79,8 +73,6 @@ CREATE TABLE services (
   demand_group text NOT NULL,
   sort_order   smallint NOT NULL DEFAULT 0
 );
-
--- Facilities ----------------------------------------------------------------
 
 CREATE TABLE facilities (
   id                 uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -144,8 +136,6 @@ CREATE TABLE facility_services (
 );
 CREATE INDEX facility_services_service_idx ON facility_services (service_code, evidence_level);
 
--- Best available evidence per facility and service. A source that reports the
--- service as unavailable (e.g. OSM emergency=no) overrides weaker evidence.
 CREATE VIEW facility_service_best AS
 SELECT
   fs.facility_id,
@@ -191,8 +181,6 @@ CREATE TABLE duplicate_candidates (
   CHECK (facility_a < facility_b)
 );
 
--- Place gazetteer -------------------------------------------------------------
-
 CREATE TABLE places (
   id          serial PRIMARY KEY,
   osm_id      text NOT NULL UNIQUE,
@@ -207,8 +195,6 @@ CREATE TABLE places (
 );
 CREATE INDEX places_geom_gix ON places USING gist (geom);
 CREATE INDEX places_search_trgm ON places USING gin (search_name gin_trgm_ops);
-
--- Accessibility analysis --------------------------------------------------------
 
 CREATE TABLE analysis_runs (
   id           serial PRIMARY KEY,

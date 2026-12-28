@@ -25,7 +25,6 @@ describe("formatPeople", () => {
   it("rounds small counts and uses Indian units for large ones", () => {
     expect(formatPeople(3_996)).toBe("4,000");
     expect(formatPeople(null)).toBe("–");
-    // Browsers' ICU data uses lakh and crore for en-IN; Node's may use million. Either is correct.
     expect(formatPeople(7_800_000)).toMatch(/^(78\s*lakh|7\.8 million)$/);
     expect(formatPeople(365_000_000)).toMatch(/^(36\.5\s*crore|365 million)$/);
   });

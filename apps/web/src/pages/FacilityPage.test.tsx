@@ -5,7 +5,6 @@ import { FacilityPage } from "./FacilityPage";
 
 const ID = "22222222-2222-5222-8222-222222222222";
 
-// Test fixture shaped like a real API response; the facility itself is fictional.
 const facility: FacilityDetail = {
   id: ID,
   name: "Test Facility Two",
@@ -98,7 +97,6 @@ describe("FacilityPage", () => {
     expect(within(maternity).getByText("Verified")).toBeInTheDocument();
     expect(within(maternity).getByText(/valid until 29 Jan 2027/)).toBeInTheDocument();
 
-    // A service with no information is shown as not verified, not as unavailable.
     const gynae = within(table).getByRole("row", { name: /gynaecology/i });
     expect(within(gynae).getByText("Not verified")).toBeInTheDocument();
     expect(within(gynae).getByText(/does not mean it is unavailable/i)).toBeInTheDocument();

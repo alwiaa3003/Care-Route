@@ -6,11 +6,9 @@ interface Props {
   chart: ReactNode;
   table: ReactNode;
   footer?: ReactNode;
-  /** Start in table view (e.g. when the chart cannot be drawn). */
   initialView?: "chart" | "table";
 }
 
-/** A chart with a switchable table view, so no value is reachable only through a tooltip. */
 export function ChartCard({ title, subtitle, chart, table, footer, initialView = "chart" }: Props) {
   const [view, setView] = useState(initialView);
   const id = useId();

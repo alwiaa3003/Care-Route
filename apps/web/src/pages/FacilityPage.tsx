@@ -26,7 +26,6 @@ const VERIFICATION_TEXT: Record<string, string> = {
   laqshya_maternity_ot: "LaQshya: maternity operation theatre",
 };
 
-/** OpenStreetMap record ids are stored as n123 / w123 / r123. */
 function osmLink(recordId: string): { url: string; editUrl: string; label: string } | null {
   const m = /^([nwr])(\d+)$/.exec(recordId);
   if (!m) return null;
@@ -314,7 +313,6 @@ function Detail({ f }: { f: FacilityDetail }) {
   );
 }
 
-/** Locality, district and state, without repeating a name (a town often shares its district's name). */
 function placeLine(...parts: (string | null | undefined)[]): string {
   const out: string[] = [];
   for (const p of parts) {

@@ -14,7 +14,6 @@ import { useLatest } from "../lib/useLatest";
 import { LABEL_FONT } from "../map/basemapStyle";
 import { firstSymbolLayerId, useMap } from "../map/BaseMap";
 
-/** Facility properties carried in the vector tiles. */
 export interface TileFacility {
   id: string;
   name: string;
@@ -32,7 +31,7 @@ export interface FacilityFilters {
 }
 
 const SOURCE = "facilities";
-const DETAIL_MIN_ZOOM = 9; // matches the API's DETAIL_MIN_ZOOM
+const DETAIL_MIN_ZOOM = 9;
 
 function tileUrl(f: FacilityFilters): string {
   const qs = toQueryString({ service: f.service, category: f.categories, minEvidence: f.minEvidence });
@@ -203,7 +202,6 @@ export function FacilityLayer({ filters, selectedId, onSelect, onView }: Facilit
   return null;
 }
 
-/** The user's starting point. Kept only in memory; never sent anywhere except with a request they make. */
 export function OriginMarker({ lat, lon }: { lat: number; lon: number }) {
   const map = useMap();
   useEffect(() => {
@@ -248,7 +246,6 @@ export function NumberedMarkers({ points, onClick }: { points: NumberedPoint[]; 
   return null;
 }
 
-/** Fits the view to the given points once whenever the set of points changes. */
 export function FitTo({ points, maxZoom = 13 }: { points: { lat: number; lon: number }[]; maxZoom?: number }) {
   const map = useMap();
   const key = points.map((p) => `${p.lat.toFixed(4)},${p.lon.toFixed(4)}`).join(";");
@@ -261,7 +258,7 @@ export function FitTo({ points, maxZoom = 13 }: { points: { lat: number; lon: nu
     const b = new LngLatBounds();
     points.forEach((p) => b.extend([p.lon, p.lat]));
     map.fitBounds(b, { padding: 64, maxZoom, duration: 600 });
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- refit only when the set of points changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map, key]);
   return null;
 }

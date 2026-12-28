@@ -11,7 +11,6 @@ import type {
 } from "@careroute/shared";
 import type { Db } from "../db.js";
 
-/** Columns for a FacilitySummary; expects aliases f (facilities), s (states), d (districts). */
 export const SUMMARY_COLUMNS = `
   f.id, f.name, f.category_code, f.ownership, ST_Y(f.geom) AS lat, ST_X(f.geom) AS lon,
   d.name AS district, s.name AS state, f.completeness,
@@ -45,13 +44,11 @@ export const toSummary = (r: SummaryRow): FacilitySummary => ({
   completeness: r.completeness,
 });
 
-/** Lower-case and collapse whitespace, matching the pipeline's name_normalised closely enough for search. */
 export const normaliseSearch = (q: string): string =>
   q
     .toLowerCase()
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
-    // The range spans the Indic script blocks (Devanagari to Sinhala), combining vowel signs included on purpose.
     // eslint-disable-next-line no-misleading-character-class
     .replace(/[^a-z0-9\u0900-\u0DFF ]+/g, " ")
     .replace(/\s+/g, " ")

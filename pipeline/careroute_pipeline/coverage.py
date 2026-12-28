@@ -1,19 +1,3 @@
-"""Data-coverage index: how completely public facilities are mapped, by state.
-
-For each state and public facility level, the number of facilities in the CareRoute database is
-compared with the official number of functioning facilities reported in *Health Dynamics of India
-(Infrastructure & Human Resources)*, MoHFW. ``hdi.py`` extracts those counts from the publication into
-``data/interim/hdi_state_counts.csv``, with columns::
-
-    state, category, official_count, table_ref, as_on, edition
-
-where ``category`` is one of the CareRoute codes in OFFICIAL_CATEGORIES. When the file is absent
-the mapped counts are still reported, and coverage is recorded as unknown rather than estimated.
-
-Facilities mapped only under a generic category (for example a PHC tagged as a plain clinic) are not
-counted, so the ratios are, if anything, lower than the true share mapped.
-"""
-
 from __future__ import annotations
 
 import logging
@@ -30,7 +14,6 @@ log = logging.getLogger(__name__)
 HDI_COUNTS = HDI_STATE_COUNTS
 OFFICIAL_CATEGORIES = tuple(CATEGORY_SOURCES)
 
-# Facility levels whose mapping completeness matters for each service's analysis.
 SERVICE_COVERAGE_CATEGORIES = {
     "general_care": ("sub_centre", "phc"),
     "diagnostics": ("phc", "chc"),
@@ -44,7 +27,6 @@ SERVICE_COVERAGE_CATEGORIES = {
 
 
 def _key(name: str) -> str:
-    """Match state names across sources: case, punctuation, "&" and a leading "The" are ignored."""
     name = re.sub(r"^\s*the\s+", "", name.lower())
     return re.sub(r"[^a-z]", "", name.replace("&", "and"))
 
@@ -63,7 +45,6 @@ def official_counts() -> pd.DataFrame | None:
 
 
 def official_source(edition: object, as_on: object, table_ref: object) -> str:
-    """E.g. "Health Dynamics of India 2024-25, MoHFW, as on 2025-03-31 (Table 1, p. 137: rural 11068 + urban 18)"."""
     text = "Health Dynamics of India" + (f" {edition}" if pd.notna(edition) and edition else "") + ", MoHFW"
     if pd.notna(as_on) and as_on:
         text += f", as on {as_on}"
@@ -73,7 +54,6 @@ def official_source(edition: object, as_on: object, table_ref: object) -> str:
 
 
 def official_edition() -> str | None:
-    """The edition of the official counts in use, e.g. "2024-25", or None when they are not available."""
     off = official_counts()
     if off is None or "edition" not in off or off["edition"].dropna().empty:
         return None
@@ -82,7 +62,6 @@ def official_edition() -> str | None:
 
 
 def state_coverage() -> pd.DataFrame:
-    """Rows: state_name, state_lgd, category, mapped_count, official_count, coverage_ratio, official_source."""
     fac = pd.read_parquet(PROCESSED_DIR / "facilities.parquet", columns=["category", "state_name", "state_lgd"])
     states = pd.read_parquet(PROCESSED_DIR / "states.parquet", columns=["name", "lgd_code"])
     grid = pd.MultiIndex.from_product([states["name"], OFFICIAL_CATEGORIES], names=["state_name", "category"])
@@ -118,7 +97,6 @@ def state_coverage() -> pd.DataFrame:
 
 
 def service_coverage(cov: pd.DataFrame, service: str) -> dict[int, float]:
-    """Coverage ratio per state LGD code for the facility levels relevant to ``service`` (nan = unknown)."""
     cats = SERVICE_COVERAGE_CATEGORIES[service]
     sub = cov[cov["category"].isin(cats)]
     out = {}

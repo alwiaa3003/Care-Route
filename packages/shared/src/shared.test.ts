@@ -14,7 +14,6 @@ import {
 
 describe("geo helpers", () => {
   it("measures straight-line distance on the sphere", () => {
-    // New Delhi to Mumbai is about 1,150 km in a straight line.
     const km = haversineMeters(28.6139, 77.209, 19.076, 72.8777) / 1000;
     expect(km).toBeGreaterThan(1140);
     expect(km).toBeLessThan(1160);

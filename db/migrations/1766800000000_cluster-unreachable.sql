@@ -1,8 +1,5 @@
 -- Up Migration
 
--- Some populated cells cannot reach any facility over land (for example islands without a facility of
--- the required kind). Their travel time is undefined, not large: record those women separately and
--- allow the travel-time summaries to be NULL when no cell in a cluster is reachable.
 ALTER TABLE underserved_clusters
   ALTER COLUMN minutes_mean DROP NOT NULL,
   ALTER COLUMN minutes_max DROP NOT NULL,

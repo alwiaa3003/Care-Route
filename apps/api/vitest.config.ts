@@ -4,7 +4,6 @@ export default defineConfig({
   test: {
     include: ["tests/**/*.test.ts"],
     setupFiles: ["tests/setup-env.ts"],
-    // Integration tests share one test database.
     fileParallelism: false,
     testTimeout: 20_000,
     hookTimeout: 30_000,

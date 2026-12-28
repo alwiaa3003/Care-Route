@@ -4,7 +4,6 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { RecommendationList } from "./Recommendations";
 
-// Test fixtures only: names are deliberately not real facilities.
 function rec(id: string, over: Partial<Recommendation> = {}): Recommendation {
   return {
     facility: {

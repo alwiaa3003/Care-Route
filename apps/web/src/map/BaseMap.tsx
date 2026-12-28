@@ -13,20 +13,16 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { api } from "../api/client";
 import { BOUNDARY_ATTRIBUTION, INDIA_BOUNDS, loadBasemap } from "./basemapStyle";
 
-// MapLibre 6 locates its worker relative to its own module URL, which bundling breaks; point it at the
-// worker file that Vite emits as an asset instead.
 setWorkerUrl(maplibreWorkerUrl);
 
 const MapContext = createContext<MapLibreMap | null>(null);
 
-/** The MapLibre map of the nearest BaseMap; only available to children rendered after the map loaded. */
 export function useMap(): MapLibreMap {
   const map = useContext(MapContext);
   if (!map) throw new Error("useMap must be used inside a loaded <BaseMap>");
   return map;
 }
 
-/** Id of the first label layer, so data layers can be inserted beneath the basemap's labels. */
 export function firstSymbolLayerId(map: MapLibreMap): string | undefined {
   return map.getStyle().layers.find((l) => l.type === "symbol")?.id;
 }
@@ -56,18 +52,15 @@ function addStateBoundaries(map: MapLibreMap): void {
       );
     })
     .catch(() => {
-      // Boundaries are context only; the map is still usable without them.
     });
 }
 
 export interface BaseMapProps {
-  /** Accessible name for the map region. */
   label: string;
   bounds?: LngLatBoundsLike;
   fitBoundsOptions?: FitBoundsOptions;
   className?: string;
   children?: ReactNode;
-  /** Extra overlay UI (legends, status) rendered on top of the map. */
   overlay?: ReactNode;
 }
 
@@ -98,18 +91,15 @@ export function BaseMap({ label, bounds = INDIA_BOUNDS, fitBoundsOptions, classN
           dragRotate: false,
           pitchWithRotate: false,
           touchPitch: false,
-          // The basemap's TileJSON supplies its own attribution (OpenFreeMap, OpenMapTiles, OpenStreetMap).
           attributionControl: { compact: true },
         });
       } catch {
-        setStatus("error"); // typically: WebGL is not available in this browser
+        setStatus("error");
         return;
       }
       instance.touchZoomRotate.disableRotation();
       instance.addControl(new NavigationControl({ showCompass: false }), "top-right");
       instance.addControl(new ScaleControl({ unit: "metric" }), "bottom-right");
-      // CareRoute's own layers only need the style, not the basemap tiles (which can take many seconds on a
-      // slow connection), so they are added as soon as the style is ready.
       let styleReady = false;
       const onStyleReady = () => {
         if (cancelled || !instance || styleReady) return;

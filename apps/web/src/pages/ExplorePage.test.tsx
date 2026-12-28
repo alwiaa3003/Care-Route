@@ -3,7 +3,6 @@ import userEvent from "@testing-library/user-event";
 import { renderPage, stubFetch } from "../test/render";
 import { ExplorePage } from "./ExplorePage";
 
-// The map needs WebGL, which jsdom lacks; these tests are about the panel, so map pieces render nothing.
 vi.mock("../map/BaseMap", () => ({ BaseMap: () => <div data-testid="map" /> }));
 vi.mock("../explore/ExploreLayers", () => ({
   FacilityLayer: () => null,

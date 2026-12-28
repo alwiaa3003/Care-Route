@@ -1,25 +1,3 @@
-"""Travel-time accessibility for every service, travel mode and evidence scope.
-
-Method (documented in docs/methodology.md):
-
-1. Supply. A facility supplies a service in scope ``confirmed`` when its best evidence is
-   ``reported`` or ``verified``, and in scope ``including_expected`` when it is at least
-   ``expected`` (national norms for public facilities). A negative report (for example OSM
-   ``emergency=no``) removes the facility unless a verified positive exists, mirroring the
-   ``facility_service_best`` view. Facilities with restricted eligibility (armed forces, ESIC,
-   railway, CGHS, police) and AYUSH-only facilities are kept on the map but left out of the
-   analysis supply, because most women cannot use them for these services.
-2. Travel time. Cost-distance over the Malaria Atlas Project 2020 friction surface on the 1 km
-   analysis grid (EPSG:7755): a multi-source Dijkstra from every supply facility
-   (``skimage.graph.MCP_Geometric``, 8-connected). Travel is confined to India's outline.
-3. Availability. Enhanced two-step floating catchment area (E2SFCA, Luo & Qi 2009) with a
-   60-minute catchment and step weights 1.0 / 0.68 / 0.22. Facility capacity (beds, staff) is not
-   known, so every facility counts as one unit of supply: the index is "travel-time-weighted
-   facilities per 10,000 women", a measure of competition for facilities, not of capacity.
-4. Aggregation. Population-weighted to H3 resolution-6 hexagons and to districts, using the
-   female population group relevant to each service (taxonomy ``demandGroup``).
-"""
-
 from __future__ import annotations
 
 import json
@@ -48,10 +26,8 @@ log = logging.getLogger(__name__)
 MODES = ("motorised", "walking")
 SCOPES = ("confirmed", "including_expected")
 ACCESS_DIR = INTERIM_DIR / "access"
-MAX_SNAP_CELLS = 2  # a facility in an impassable cell (coast, border) is moved at most 2 km
+MAX_SNAP_CELLS = 2
 SHARE_MINUTES = (30, 60, 120)
-# With fewer supply facilities than this nationally, a (service, scope) is not assessed: "poor access" would
-# then mostly mean "no information" (e.g. no source confirms cervical screening anywhere).
 MIN_SUPPLY_FACILITIES = 100
 INSUFFICIENT_REASON = ("Too few facilities have {scope} information for this service ({n} nationally) to assess "
                        "access. Missing information is not the same as missing care.")
@@ -67,19 +43,13 @@ def thresholds_for(service: str) -> dict:
 
 
 def classify(share_good: np.ndarray, share_limited: np.ndarray, women: np.ndarray) -> np.ndarray:
-    """District/hex access class from population shares (taxonomy analysis.districtClass)."""
     rule = taxonomy()["analysis"]["districtClass"]
     out = np.where(share_good >= rule["goodShareWithinGood"], "good",
                    np.where(share_limited < rule["poorShareWithinLimitedBelow"], "poor", "limited"))
     return np.where(women > 0, out, "no_data").astype(object)
 
 
-# ---------------------------------------------------------------------------
-# Supply
-# ---------------------------------------------------------------------------
-
 def best_evidence() -> pd.DataFrame:
-    """One row per (facility, service): strongest positive evidence rank and whether a negative report applies."""
     ranks = _ranks()
     cols = ["facility_id", "service", "level", "available"]
     s = pd.read_parquet(PROCESSED_DIR / "facility_services.parquet", columns=cols)
@@ -107,7 +77,6 @@ def analysis_facilities() -> pd.DataFrame:
 
 
 def supply_sets(fac: pd.DataFrame, ev: pd.DataFrame) -> dict[tuple[str, str], np.ndarray]:
-    """Row positions in ``fac`` of the supply facilities for each (service, scope)."""
     ranks = _ranks()
     min_rank = {"confirmed": ranks["reported"], "including_expected": ranks["expected"]}
     pos = pd.Series(np.arange(len(fac)), index=fac["facility_id"])
@@ -122,12 +91,7 @@ def supply_sets(fac: pd.DataFrame, ev: pd.DataFrame) -> dict[tuple[str, str], np
     return out
 
 
-# ---------------------------------------------------------------------------
-# Grid helpers
-# ---------------------------------------------------------------------------
-
 def facility_cells(fac: pd.DataFrame, grid: Grid, passable: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Grid row/col of each facility, snapped to a passable cell within MAX_SNAP_CELLS; ok=False otherwise."""
     tr = Transformer.from_crs(4326, grid.crs, always_xy=True)
     x, y = tr.transform(fac["lon"].to_numpy(), fac["lat"].to_numpy())
     r, c = grid.rowcol(x, y)
@@ -142,7 +106,6 @@ def facility_cells(fac: pd.DataFrame, grid: Grid, passable: np.ndarray) -> tuple
 
 
 def travel_time(friction: np.ndarray, rows: np.ndarray, cols: np.ndarray) -> np.ndarray:
-    """Minutes from the nearest start cell to every cell (inf where unreachable)."""
     if len(rows) == 0:
         return np.full(friction.shape, np.inf, dtype="float32")
     starts = np.unique(np.stack([rows, cols], axis=1), axis=0)
@@ -160,18 +123,14 @@ def band_weights(cost: np.ndarray, bands: list[dict]) -> np.ndarray:
     return w
 
 
-# ---------------------------------------------------------------------------
-# E2SFCA (parallel over facility cells)
-# ---------------------------------------------------------------------------
-
 _W: dict = {}
 
 
 def _init_worker(paths: dict, radius: int, catchment: float, bands: list[dict]) -> None:
-    warnings.filterwarnings("ignore", category=FutureWarning)  # max_cumulative_cost deprecation notice
+    warnings.filterwarnings("ignore", category=FutureWarning)
     _W["friction"] = np.load(paths["friction"], mmap_mode="r")
     _W["cidx"] = np.load(paths["cidx"], mmap_mode="r")
-    _W["pop"] = np.load(paths["pop"], mmap_mode="r")  # (groups, n_compact)
+    _W["pop"] = np.load(paths["pop"], mmap_mode="r")
     _W["radius"], _W["catchment"], _W["bands"] = radius, catchment, bands
 
 
@@ -204,13 +163,12 @@ def _e2sfca_task(task: tuple[np.ndarray, np.ndarray, np.ndarray]) -> tuple[np.nd
 
 def e2sfca(mode: str, cells: np.ndarray, supply: np.ndarray, combo_group: np.ndarray, paths: dict,
            min_friction: float, workers: int) -> np.ndarray:
-    """Return (n_combos, n_compact) E2SFCA values in facilities per 10,000 women."""
     cfg = taxonomy()["analysis"]["e2sfca"]
     catchment = float(cfg["catchmentMinutes"])
     radius = min(int(math.ceil(catchment / min_friction)) + 1, 150)
     n_compact = np.load(paths["pop"], mmap_mode="r").shape[1]
     rng = np.random.default_rng(0)
-    order = rng.permutation(len(cells))  # shuffle so busy (urban) cells are spread across workers
+    order = rng.permutation(len(cells))
     n_tasks = max(workers * 2, 1)
     tasks = [(cells[idx], supply[idx], combo_group) for idx in np.array_split(order, n_tasks)]
     total = np.zeros((supply.shape[1], n_compact), dtype="float32")
@@ -225,12 +183,7 @@ def e2sfca(mode: str, cells: np.ndarray, supply: np.ndarray, combo_group: np.nda
     return total * 10_000.0
 
 
-# ---------------------------------------------------------------------------
-# Aggregation
-# ---------------------------------------------------------------------------
-
 def weighted_median_by_group(codes: np.ndarray, values: np.ndarray, weights: np.ndarray, n: int) -> np.ndarray:
-    """Population-weighted median of ``values`` within each group code 0..n-1 (nan for empty groups)."""
     out = np.full(n, np.nan)
     keep = weights > 0
     codes, values, weights = codes[keep], values[keep], weights[keep]
@@ -276,10 +229,6 @@ def _hex_polygon(cell: str) -> Polygon:
     return Polygon([(lng, lat) for lat, lng in h3.cell_to_boundary(cell)])
 
 
-# ---------------------------------------------------------------------------
-# Main step
-# ---------------------------------------------------------------------------
-
 def build_accessibility(workers: int | None = None) -> dict:
     ensure_dirs()
     ACCESS_DIR.mkdir(parents=True, exist_ok=True)
@@ -298,7 +247,6 @@ def build_accessibility(workers: int | None = None) -> dict:
         friction[m][~passable] = np.inf
     pops = {g: read_raster(interim(f"pop_{g}.tif")).astype("float64") for g in groups}
 
-    # Compact index over populated, passable cells inside India.
     populated = passable & (pops["women_all"] > 0)
     crow, ccol = np.nonzero(populated)
     n_compact = crow.size
@@ -306,7 +254,7 @@ def build_accessibility(workers: int | None = None) -> dict:
     cidx[crow, ccol] = np.arange(n_compact, dtype="int32")
     pop_c = np.stack([pops[g][crow, ccol] for g in groups]).astype("float32")
     district_raster = read_raster(interim("index_district.tif"))
-    cell_district = district_raster[crow, ccol].astype("int64") - 1  # -1 = outside every district
+    cell_district = district_raster[crow, ccol].astype("int64") - 1
     unpopulated_pop = {g: float(pops[g][mask & ~populated].sum()) for g in groups}
     log.info("%d populated cells; population outside them: %s", n_compact, unpopulated_pop)
 
@@ -315,7 +263,6 @@ def build_accessibility(workers: int | None = None) -> dict:
     np.save(ACCESS_DIR / "cell_rowcol.npy", np.stack([crow, ccol]).astype("int32"))
     np.save(ACCESS_DIR / "cell_district.npy", cell_district.astype("int32"))
 
-    # Supply.
     fac = analysis_facilities()
     ev = best_evidence()
     sets = supply_sets(fac, ev)
@@ -325,7 +272,6 @@ def build_accessibility(workers: int | None = None) -> dict:
              int(fac["analysis_excluded"].notna().sum()), int((~fok).sum()))
     sets = {k: v[fok[v]] for k, v in sets.items()}
 
-    # H3 hexagons of populated cells.
     tr = Transformer.from_crs(grid.crs, 4326, always_xy=True)
     xs, ys = grid.cell_centres(crow, ccol)
     lon, lat = tr.transform(xs, ys)
@@ -339,7 +285,6 @@ def build_accessibility(workers: int | None = None) -> dict:
     n_dist = len(districts)
     in_dist = cell_district >= 0
 
-    # Hexagon -> district by largest share of women.
     hd = pd.DataFrame({"hex": hex_codes, "district": cell_district, "w": pop_c[0]})
     hd = hd[hd["district"] >= 0].groupby(["hex", "district"], as_index=False)["w"].sum()
     hd = hd.sort_values("w", ascending=False).drop_duplicates("hex").set_index("hex")["district"]
@@ -352,7 +297,6 @@ def build_accessibility(workers: int | None = None) -> dict:
                               dtype="Int64"),
     }, geometry=[_hex_polygon(h) for h in hex_index], crs=4326)
 
-    # Travel time per (service, mode, scope); identical supply sets share one computation.
     minutes: dict[tuple[str, str, str], np.ndarray] = {}
     cache: dict[tuple[str, bytes], np.ndarray] = {}
     for mode in MODES:
@@ -370,7 +314,6 @@ def build_accessibility(workers: int | None = None) -> dict:
                 np.save(ACCESS_DIR / f"tt_{service}_{mode}_{scope}.npy", cache[key])
     del cache
 
-    # E2SFCA per mode, over the distinct supply sets.
     avail: dict[tuple[str, str, str], np.ndarray] = {}
     paths = {"cidx": str(ACCESS_DIR / "cidx.npy"), "pop": str(ACCESS_DIR / "pop_compact.npy")}
     for mode in MODES:
@@ -403,7 +346,6 @@ def build_accessibility(workers: int | None = None) -> dict:
             np.save(ACCESS_DIR / f"e2sfca_{service}_{mode}_{scope}.npy", values[k])
         (ACCESS_DIR / f"friction_{mode}.npy").unlink(missing_ok=True)
 
-    # Aggregate to hexagons and districts.
     hex_rows, dist_rows, national = [], [], []
     fac_district = fac["district_index"].to_numpy()
     for (service, mode, scope), mins in minutes.items():

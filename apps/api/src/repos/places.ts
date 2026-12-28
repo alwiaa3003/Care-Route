@@ -4,7 +4,6 @@ import { normaliseSearch } from "./facilities.js";
 
 const escapeLike = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`);
 
-/** Place-name search (OpenStreetMap places), larger settlements first. */
 export async function searchPlaces(db: Db, q: string, limit: number): Promise<Place[]> {
   const term = normaliseSearch(q);
   if (term.length < 2) return [];

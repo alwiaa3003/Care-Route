@@ -16,7 +16,6 @@ export interface PlaceSearchProps {
   onSelectFacility: (facility: FacilitySummary) => void;
 }
 
-/** Combobox searching places (to set a starting point) and facilities by name. */
 export function PlaceSearch({ onSelectPlace, onSelectFacility }: PlaceSearchProps) {
   const id = useId();
   const listId = `${id}-list`;

@@ -1,5 +1,4 @@
 {
-  "$comment": "Single source of truth for CareRoute categories, services and evidence levels. Read by the TypeScript packages and by the Python pipeline. Changing a code here requires a database migration.",
   "evidenceLevels": [
     {
       "code": "verified",
@@ -55,7 +54,6 @@
     { "code": "women_30_64", "label": "Women aged 30-64", "worldpopBands": [30, 35, 40, 45, 50, 55, 60], "note": "Closest 5-year bands to the national screening target of 30-65 years." }
   ],
   "analysis": {
-    "$comment": "Documented, configurable accessibility parameters (see docs/methodology.md). Travel-time thresholds in minutes.",
     "thresholds": {
       "default": { "good": 30, "limited": 60, "basis": "60 minutes is the access benchmark used by Weiss et al. (2020)." },
       "emergency": { "good": 60, "limited": 120, "basis": "2-hour access benchmark of the Lancet Commission on Global Surgery (2015)." },
@@ -92,7 +90,6 @@
     { "number": "102", "shortLabel": "Pregnancy transport", "label": "Free transport for pregnant women and sick infants (JSSK)", "scope": "Most states" }
   ],
   "normExpectations": {
-    "$comment": "Services that public facilities of a category are expected to offer under national norms. Applied only to facilities identified as public facilities of that category. Always stored with evidence level 'expected', never as confirmation.",
     "rules": [
       { "category": "district_hospital", "services": ["general_care", "maternity", "obstetrics", "gynaecology", "emergency", "diagnostics"], "sourceCode": "iphs_2022", "detail": "IPHS 2022 Vol. I: every district hospital is expected to provide labour and delivery, specialist obstetrics & gynaecology, 24x7 emergency and diagnostic services." },
       { "category": "sub_district_hospital", "services": ["general_care", "maternity", "emergency", "diagnostics"], "sourceCode": "iphs_2022", "detail": "IPHS 2022 Vol. I: sub-district hospitals are expected to provide delivery care, emergency and diagnostic services." },

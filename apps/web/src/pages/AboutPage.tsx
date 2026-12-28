@@ -61,10 +61,9 @@ function Sources() {
   );
 }
 
-/** How confidence relates to the official counts used by the current analysis run, if any. */
 function ConfidenceNote() {
   const meta = useMeta();
-  if (!meta.data) return null; // the sources section below shows loading and errors
+  if (!meta.data) return null;
   const officialCounts = meta.data.analysis?.officialCounts;
   if (!officialCounts) {
     return (

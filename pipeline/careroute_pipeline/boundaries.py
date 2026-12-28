@@ -1,11 +1,3 @@
-"""Build state and district boundaries from Survey of India data.
-
-Outputs (GeoParquet, EPSG:4326):
-  processed/states.parquet     36 states / union territories
-  processed/districts.parquet  districts with LGD codes where available
-  processed/india.parquet      national outline (includes inter-state disputed areas)
-"""
-
 from __future__ import annotations
 
 import logging
@@ -19,7 +11,7 @@ from shapely.geometry import MultiPolygon, Polygon
 from .config import PROCESSED_DIR, RAW_DIR, ensure_dirs
 
 log = logging.getLogger(__name__)
-EQUAL_AREA = "ESRI:102028"  # Asia South Albers Equal Area Conic, for area calculation
+EQUAL_AREA = "ESRI:102028"
 
 _SMALL_WORDS = {"and", "of", "&"}
 _NAME_FIXES = {
@@ -89,7 +81,6 @@ def build_boundaries() -> None:
     d["lgd_code"] = pd.to_numeric(d["DISTRICT_L"], errors="coerce").astype("Int64")
     d["remarks"] = d["REMARKS"].fillna("")
     d = d[d["state_lgd"].isin(st["lgd_code"])]
-    # Multiple polygons for the same district (same state, name and code) are parts of one district.
     d = d.dissolve(by=["state_lgd", "name"], as_index=False, aggfunc={"lgd_code": "first", "remarks": "first"})
     d["geometry"] = d.geometry.map(to_multipolygon)
     dup_codes = d["lgd_code"].duplicated(keep=False) & d["lgd_code"].notna()

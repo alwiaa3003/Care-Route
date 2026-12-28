@@ -10,10 +10,10 @@ import { paretoFrontier } from "../src/services/recommend.js";
 describe("paretoFrontier", () => {
   it("keeps options that are not beaten on both evidence and time", () => {
     const items = [
-      { rank: 1, minutes: 5 }, // expected, nearest
-      { rank: 3, minutes: 20 }, // verified, farther
-      { rank: 2, minutes: 25 }, // reported, farther than verified: dominated
-      { rank: 1, minutes: 8 }, // expected, farther than another expected: dominated
+      { rank: 1, minutes: 5 },
+      { rank: 3, minutes: 20 },
+      { rank: 2, minutes: 25 },
+      { rank: 1, minutes: 8 },
     ];
     expect(paretoFrontier(items).sort()).toEqual([0, 1]);
   });

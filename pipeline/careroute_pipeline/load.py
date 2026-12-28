@@ -1,16 +1,3 @@
-"""Load processed pipeline outputs into PostGIS.
-
-A load is a complete refresh of the pipeline-owned tables, done in one transaction:
-
-* reference tables (data sources, facility categories, services) are upserted by code;
-* boundary, facility, place, verification and analysis-result tables are emptied and reloaded,
-  so the database always reflects exactly one pipeline output.
-
-Facility IDs are stable (UUIDv5 of the primary OSM record), so links to facilities survive
-reloads. If anything fails, the transaction rolls back and the previous data stays in place; the
-attempt is still recorded in ``pipeline_runs`` with status ``failed``.
-"""
-
 from __future__ import annotations
 
 import io
@@ -39,12 +26,7 @@ REFRESH_TABLES = (
 )
 
 
-# ---------------------------------------------------------------------------
-# Helpers
-# ---------------------------------------------------------------------------
-
 def database_url(explicit: str | None = None) -> str:
-    """DATABASE_URL from the argument, the environment, or the repository's .env file."""
     if explicit:
         return explicit
     if os.environ.get("DATABASE_URL"):
@@ -59,13 +41,11 @@ def database_url(explicit: str | None = None) -> str:
 
 
 def _safe_target(url: str) -> str:
-    """Host/port/database for logs, never the password."""
     p = urlsplit(url)
     return f"{p.hostname}:{p.port or 5432}{p.path}"
 
 
 def ewkb(geoms) -> np.ndarray:
-    """Hex EWKB with SRID 4326, which PostGIS accepts as text input for typed geometry columns."""
     arr = shapely.set_srid(np.asarray(geoms, dtype=object), 4326)
     return shapely.to_wkb(arr, hex=True, include_srid=True)
 
@@ -81,7 +61,6 @@ def pg_array(values) -> str | None:
 
 
 def copy_df(cur: psycopg.Cursor, table: str, df: pd.DataFrame, chunk: int = 200_000) -> int:
-    """COPY a DataFrame (columns named as the table's) in CSV format; NaN/None become NULL."""
     cols = ", ".join(df.columns)
     with cur.copy(f"COPY {table} ({cols}) FROM STDIN WITH (FORMAT csv, NULL '')") as cp:
         for start in range(0, len(df), chunk):
@@ -93,7 +72,6 @@ def copy_df(cur: psycopg.Cursor, table: str, df: pd.DataFrame, chunk: int = 200_
 
 
 def json_text(s: pd.Series) -> pd.Series:
-    """Re-serialise JSON text so NaN/Infinity (valid in Python's json, invalid in PostgreSQL) become null."""
     def clean(v):
         if isinstance(v, float) and not np.isfinite(v):
             return None
@@ -117,7 +95,7 @@ def _manifest() -> dict:
         return {}
     m = json.loads(path.read_text())
     for entry in m.values():
-        if entry.get("final_url"):  # drop expiring signed-URL query strings
+        if entry.get("final_url"):
             p = urlsplit(entry["final_url"])
             entry["final_url"] = urlunsplit((p.scheme, p.netloc, p.path, "", ""))
     return m
@@ -127,10 +105,6 @@ def _summary(name: str) -> dict:
     path = INTERIM_DIR / name
     return json.loads(path.read_text()) if path.exists() else {}
 
-
-# ---------------------------------------------------------------------------
-# Reference data
-# ---------------------------------------------------------------------------
 
 def upsert_reference(cur: psycopg.Cursor, manifest: dict) -> dict[str, int]:
     by_source: dict[str, list[dict]] = {}
@@ -171,12 +145,7 @@ def upsert_reference(cur: psycopg.Cursor, manifest: dict) -> dict[str, int]:
     return dict(cur.fetchall())
 
 
-# ---------------------------------------------------------------------------
-# Tables
-# ---------------------------------------------------------------------------
-
 def load_boundaries(cur) -> tuple[dict[int, int], np.ndarray]:
-    """Return (state LGD code -> states.id, district parquet row -> districts.id)."""
     states = gpd.read_parquet(PROCESSED_DIR / "states.parquet")
     copy_df(cur, "states", pd.DataFrame({
         "lgd_code": states["lgd_code"].astype("Int64"), "name": states["name"], "area_km2": states["area_km2"],
@@ -226,7 +195,6 @@ def load_facilities(cur, source_id: dict[str, int], state_id: dict[int, int], di
     lq_path = PROCESSED_DIR / "laqshya_claims.parquet"
     if lq_path.exists():
         lq = pd.read_parquet(lq_path).assign(source="laqshya")
-        # One row per (facility, service, source): keep the strongest, then the latest certificate.
         rank = {e["code"]: e["rank"] for e in taxonomy()["evidenceLevels"]}
         lq = (lq.assign(_r=lq["level"].map(rank)).sort_values(["_r", "valid_until", "source_date"],
                                                                 ascending=False, na_position="last")
@@ -342,10 +310,6 @@ def load_analysis(cur, state_id: dict[int, int], district_id: np.ndarray) -> int
                 "explanation": json_text(cl["explanation"]), "nearest_facilities": json_text(cl["nearest_facilities"])}))
     return run_id
 
-
-# ---------------------------------------------------------------------------
-# Entry point
-# ---------------------------------------------------------------------------
 
 def load_all(database_url_arg: str | None = None) -> dict:
     url = database_url(database_url_arg)

@@ -10,7 +10,6 @@ const envSchema = z.object({
   API_PORT: z.coerce.number().int().min(1).max(65535).default(4000),
   CORS_ORIGIN: csv.default(["http://localhost:5173"]),
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
-  /** Number of reverse proxies in front of the API (for client IPs used by rate limiting). */
   TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
   RATE_LIMIT_PER_MIN: z.coerce.number().int().min(10).max(10_000).default(300),
   ROUTING_RATE_LIMIT_PER_MIN: z.coerce.number().int().min(1).max(1_000).default(30),
@@ -26,7 +25,6 @@ export type Config = z.infer<typeof envSchema>;
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const parsed = envSchema.safeParse(env);
   if (!parsed.success) {
-    // Name the invalid variables without echoing their values (which may be secrets).
     const vars = [...new Set(parsed.error.issues.map((i) => String(i.path[0])))].join(", ");
     throw new Error(`Invalid or missing environment variables: ${vars}`);
   }

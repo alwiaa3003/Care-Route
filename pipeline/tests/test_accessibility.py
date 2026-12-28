@@ -15,7 +15,6 @@ from careroute_pipeline.config import taxonomy
 
 class TestWeightedMedian:
     def test_single_group(self):
-        # Half the weight sits at value 10.
         assert weighted_median_by_group(np.zeros(3, int), np.array([5.0, 10.0, 50.0]),
                                         np.array([1.0, 1.0, 0.5]), 1)[0] == 10.0
 
@@ -34,7 +33,7 @@ class TestWeightedMedian:
 class TestTravelTime:
     def test_straight_corridor_and_barrier(self):
         fr = np.full((3, 6), 2.0)
-        fr[:, 3] = np.inf  # impassable column (e.g. outside India)
+        fr[:, 3] = np.inf
         tt = travel_time(fr, np.array([1]), np.array([0]))
         assert tt[1, 0] == 0 and tt[1, 1] == 2.0 and tt[1, 2] == 4.0
         assert np.isinf(tt[1, 4])
@@ -69,7 +68,7 @@ class TestClassification:
         assert df.loc[0, "share_within_60"] == 1.0 and df.loc[0, "access_class"] == "good"
         assert df.loc[1, "access_class"] == "poor" and df.loc[1, "share_within_120"] == 0.0
         df = aggregate(codes, 2, mins, pop, np.zeros(3), "maternity")
-        assert df.loc[0, "access_class"] == "limited"  # only 50% within 30 minutes
+        assert df.loc[0, "access_class"] == "limited"
 
 
 class TestSupply:
@@ -79,11 +78,11 @@ class TestSupply:
             "analysis_excluded": [None, None, None, "restricted_eligibility", None],
         })
         ev = pd.DataFrame([
-            {"facility_id": "a", "service": "emergency", "pos_rank": 2, "negated": False},  # reported
-            {"facility_id": "b", "service": "emergency", "pos_rank": 1, "negated": False},  # expected
-            {"facility_id": "c", "service": "emergency", "pos_rank": 1, "negated": True},   # expected but emergency=no
-            {"facility_id": "d", "service": "emergency", "pos_rank": 3, "negated": False},  # restricted eligibility
-            {"facility_id": "e", "service": "emergency", "pos_rank": 3, "negated": False},  # verified
+            {"facility_id": "a", "service": "emergency", "pos_rank": 2, "negated": False},
+            {"facility_id": "b", "service": "emergency", "pos_rank": 1, "negated": False},
+            {"facility_id": "c", "service": "emergency", "pos_rank": 1, "negated": True},
+            {"facility_id": "d", "service": "emergency", "pos_rank": 3, "negated": False},
+            {"facility_id": "e", "service": "emergency", "pos_rank": 3, "negated": False},
         ])
         sets = supply_sets(fac, ev)
         assert sets[("emergency", "confirmed")].tolist() == [0, 4]

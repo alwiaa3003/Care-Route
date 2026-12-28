@@ -6,10 +6,6 @@ export interface OsrmOptions {
   baseUrls: Record<Profile, string>;
   userAgent: string;
   timeoutMs: number;
-  /**
-   * Decimal places kept for the user's origin. The public FOSSGIS server gets 3 (about 100 m), so a
-   * precise home location is never sent to a third party; a self-hosted server gets 5.
-   */
   originDecimals: number;
   fetchImpl?: typeof fetch;
 }
@@ -27,7 +23,6 @@ interface OsrmRouteBody {
   routes?: { duration: number; distance: number; geometry: { coordinates: [number, number][] } }[];
 }
 
-/** OSRM HTTP API client (self-hosted osrm-routed or the FOSSGIS public servers). */
 export class OsrmProvider implements RoutingProvider {
   readonly name: string;
   private readonly fetchImpl: typeof fetch;
@@ -48,7 +43,6 @@ export class OsrmProvider implements RoutingProvider {
       throw new RoutingUnavailableError(`routing request failed: ${(err as Error).name}`);
     }
     if (res.status === 400) {
-      // OSRM answers 400 with code NoRoute / NoSegment for unroutable points: a valid, empty answer.
       return (await res.json()) as T;
     }
     if (!res.ok) throw new RoutingUnavailableError(`routing server returned HTTP ${res.status}`);

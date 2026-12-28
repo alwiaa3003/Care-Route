@@ -1,17 +1,3 @@
-"""Extract candidate health facilities and populated places from the OSM extract.
-
-The India extract has hundreds of millions of nodes, so a full node-location
-index would need several GB of RAM. Instead we run a few filtered passes:
-
-1. Tagged nodes, ways and relations (filtered in C++ by key).
-2. Member ways of tagged multipolygon relations.
-3. Locations of only the nodes referenced by the ways found in passes 1-2.
-
-Extraction is deliberately broad (anything with ``healthcare=*`` or a medical
-``amenity``). Which objects count as facilities is decided, and tested, in
-``normalize.py``.
-"""
-
 from __future__ import annotations
 
 import json
@@ -31,7 +17,6 @@ log = logging.getLogger(__name__)
 PBF = RAW_DIR / "osm" / "india-latest.osm.pbf"
 HEALTH_AMENITIES = {"hospital", "clinic", "doctors", "nursing_home", "health_post"}
 PLACE_TYPES = {"city", "town", "village", "suburb", "hamlet"}
-# Tags kept from each object (everything else is dropped to keep files small).
 KEEP_PREFIXES = (
     "name", "amenity", "healthcare", "health_facility", "emergency", "operator", "addr:", "contact:",
     "phone", "mobile", "email", "website", "opening_hours", "beds", "source", "ref", "official_name",
@@ -56,8 +41,8 @@ def is_health_candidate(tags: dict[str, str]) -> bool:
 @dataclass
 class _Collected:
     nodes: list[dict] = field(default_factory=list)
-    ways: list[dict] = field(default_factory=list)  # tagged ways: id, tags, refs
-    relations: list[dict] = field(default_factory=list)  # id, tags, outer way ids
+    ways: list[dict] = field(default_factory=list)
+    relations: list[dict] = field(default_factory=list)
     places: list[dict] = field(default_factory=list)
 
 
@@ -118,11 +103,6 @@ def _pass_node_locations(pbf: Path, node_ids: set[int]) -> dict[int, tuple[float
 
 
 def representative_point(coords: list[tuple[float, float]], closed: bool) -> tuple[float, float, float | None]:
-    """Return (lon, lat, approx_area_m2) for a way or relation outline.
-
-    Uses the polygon centroid when it falls inside the polygon, otherwise a
-    point guaranteed to be inside. Open ways fall back to the mean vertex.
-    """
     if not coords:
         raise ValueError("no coordinates")
     if closed and len(coords) >= 4:

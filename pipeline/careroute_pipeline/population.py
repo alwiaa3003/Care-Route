@@ -1,13 +1,3 @@
-"""Build the analysis grid, demand (female population) rasters and friction rasters.
-
-Outputs in data/interim:
-  grid.json                       grid definition
-  mask_india.tif                  1 inside the Survey of India national outline
-  index_state.tif / index_district.tif   row index (+1) into states/districts parquet, 0 = none
-  pop_women_all.tif, pop_women_15_49.tif, pop_women_30_64.tif   persons per 1 km cell
-  friction_motorised.tif, friction_walking.tif   minutes to cross one 1 km cell (inf = impassable)
-"""
-
 from __future__ import annotations
 
 import json
@@ -61,7 +51,7 @@ def build_population() -> dict:
     for mode, fname in (("motorised", "motorized_friction_2020_india.tif"),
                         ("walking", "walking_friction_2020_india.tif")):
         fr = warp_to_grid(RAW_DIR / "map" / fname, grid, Resampling.average, src_nodata=-9999.0)
-        minutes_per_cell = fr * grid.cell_m  # source unit is minutes per metre
+        minutes_per_cell = fr * grid.cell_m
         minutes_per_cell[(mask == 0) | ~np.isfinite(minutes_per_cell) | (minutes_per_cell <= 0)] = np.inf
         write_raster(interim(f"friction_{mode}.tif"), grid, minutes_per_cell.astype("float32"))
         finite = minutes_per_cell[np.isfinite(minutes_per_cell)]

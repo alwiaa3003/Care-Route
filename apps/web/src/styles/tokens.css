@@ -1,12 +1,6 @@
-/*
- * CareRoute design tokens: the Block Print style (light theme only).
- * Data colours were checked with the dataviz palette validator (ordinal checks: monotone lightness,
- * adjacent step >= 0.06 L, light end >= 2:1 against both the card and the paper surface).
- */
 :root {
   color-scheme: light;
 
-  /* Surfaces and ink */
   --paper: #ffffff;
   --surface: #ffffff;
   --surface-sunken: #eef0fa;
@@ -17,44 +11,36 @@
   --line-strong: #a3aad2;
   --focus: #2b3a9e;
 
-  /* Brand: block-print indigo for actions, links, the header and footer; not used for evidence or access levels */
   --brand: #2b3a9e;
   --brand-strong: #1e2a7a;
   --brand-wash: #e6e9fa;
 
-  /* Marigold: decorative blocks and the current page, always with dark ink on top */
   --accent: #f2b01e;
   --accent-soft: #f9d77e;
   --accent-wash: #fdf0cc;
 
-  /* Text on the indigo header and footer */
   --on-brand: #eef0ff;
   --on-brand-2: #dfe3fb;
   --on-brand-line: #8e98dc;
 
-  /* Emergency (reserved): only for emergency information */
   --emergency: #b3261e;
   --emergency-strong: #8f1d17;
   --emergency-wash: #fbeceb;
 
-  /* Caution notes (estimates, unverified data) */
   --caution-ink: #6b4a00;
   --caution-wash: #fdf3dc;
   --caution-line: #ecd59b;
 
-  /* Evidence level (ordinal, blue): verified > reported > expected; unknown is neutral */
   --ev-verified: #02468b;
   --ev-reported: #337bd0;
   --ev-expected: #8ab4ea;
   --ev-unknown: #a39e95;
 
-  /* Access burden (ordinal, terracotta): light = little burden, dark = most */
   --acc-good: #ec9c7d;
   --acc-limited: #ca653c;
   --acc-poor: #943b12;
   --acc-nodata: #dcd6cc;
 
-  /* Sequential burden ramp for continuous measures (lightest step means "near zero") */
   --seq-1: #fbe2d9;
   --seq-2: #f0b9a4;
   --seq-3: #df8d6d;
@@ -62,13 +48,11 @@
   --seq-5: #a24112;
   --seq-6: #732b09;
 
-  /* Neutral single-series chart colour */
   --chart-1: #2b3a9e;
   --chart-track: #d5d9ee;
   --chart-grid: #e3e6f4;
   --chart-axis: #a3aad2;
 
-  /* Type */
   --font-display: var(--font-sans);
   --font-sans: "Anek Latin Variable", "Anek Latin", system-ui, -apple-system, "Segoe UI", sans-serif;
   --text-xs: 0.8125rem;
@@ -80,7 +64,6 @@
   --text-3xl: 2.375rem;
   --text-hero: clamp(2.5rem, 4.6vw, 4rem);
 
-  /* Space, radius, elevation */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;

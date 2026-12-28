@@ -1,9 +1,3 @@
-"""Registry of every external data source, with licence and attribution.
-
-Each entry here becomes a row in the ``data_sources`` table, and every
-facility, service claim and analysis result points back to one of them.
-"""
-
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -25,7 +19,7 @@ class DataSource:
 class Download:
     source_code: str
     url: str
-    dest: str  # path relative to data/raw
+    dest: str
     description: str = ""
     params: dict[str, str] = field(default_factory=dict)
 
@@ -66,7 +60,7 @@ SOURCES: dict[str, DataSource] = {
             notes="Formerly Rural Health Statistics. State-reported counts of functioning public facilities as on "
             "31 March 2025 (Tables 1 and 2). Used only to estimate how completely public facilities are mapped "
             "(data coverage). MoHFW's site does not serve its document list to automated clients, so the PDF is "
-            "downloaded manually in a browser into data/raw/hdi/ (see docs/data-sources.md).",
+            "downloaded manually in a browser into data/raw/hdi/ (see README.md).",
         ),
         DataSource(
             code="iphs_2022",
@@ -179,7 +173,6 @@ MAP_WCS = "https://data.malariaatlas.org/geoserver/Explorer/ows"
 
 
 def _map_params(coverage: str) -> dict[str, str]:
-    # WCS 2.0.1 GetCoverage with an India subset (axis labels "Lat Long").
     return {
         "service": "WCS",
         "version": "2.0.1",

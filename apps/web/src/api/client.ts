@@ -22,10 +22,8 @@ import type {
 } from "@careroute/shared";
 import type { Geometry, Point } from "geojson";
 
-/** Same-origin by default (Vite proxies /api in development); override for a separately hosted API. */
 export const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined)?.replace(/\/$/, "") ?? "/api/v1";
 
-/** Absolute URL for MapLibre, which resolves tile URLs outside the page's base. */
 export function absoluteApiUrl(path: string): string {
   const base = API_BASE.startsWith("http") ? API_BASE : `${window.location.origin}${API_BASE}`;
   return `${base}${path}`;
@@ -71,12 +69,7 @@ async function request<T>(path: string, init?: RequestInit & { signal?: AbortSig
     throw new ApiError(0, "network_error", "Could not reach the CareRoute server. Check your connection and try again.");
   }
   if (!res.ok) {
-    let body: ApiErrorBody | null = null;
-    try {
-      body = (await res.json()) as ApiErrorBody;
-    } catch {
-      // Non-JSON error page (for example from a proxy).
-    }
+    const body = (await res.json().catch(() => null)) as ApiErrorBody | null;
     const message =
       body?.error?.message ??
       (res.status === 429 ? "Too many requests. Please wait a minute and try again." : `Request failed (${res.status}).`);

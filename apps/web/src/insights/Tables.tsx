@@ -17,10 +17,6 @@ const PAGE = 15;
 
 type NearestOption = ClusterFeatureProps["nearestFacilities"][number];
 
-/**
- * The quickest option that counts in the chosen evidence scope, so it agrees with the area's average time:
- * confirmed means verified or reported, and the wider scope adds facilities expected under national norms.
- */
 export function nearestInScope(options: NearestOption[], scope: EvidenceScope): NearestOption | undefined {
   const counted = scope === "confirmed" ? options.filter((n) => n.evidenceLevel !== "expected") : options;
   return counted.reduce<NearestOption | undefined>(
@@ -34,7 +30,6 @@ type SortKey = "district" | "women" | "share" | "minutes";
 const OVER_LAND_NOTE =
   "No facility in this evidence scope can be reached without crossing water. The travel model covers roads and land only, not boats or ferries.";
 
-/** Shown instead of a time when the model finds no route over land (islands, for example). */
 function NotOverLand() {
   return (
     <span className="muted" title={OVER_LAND_NOTE}>
@@ -238,7 +233,6 @@ export function ClusterTable({
 
 const OFFICIAL_ORDER = ["sub_centre", "phc", "chc", "sub_district_hospital", "district_hospital"] as const;
 
-/** "Health Dynamics of India 2024-25, MoHFW, as on 2025-03-31 (Table 1 …)" -> "… 2024–25, MoHFW, as on 31 Mar 2025". */
 export function officialSourceSummary(rows: CoverageRow[]): string | null {
   const source = rows.find((r) => r.officialSource)?.officialSource;
   if (!source) return null;

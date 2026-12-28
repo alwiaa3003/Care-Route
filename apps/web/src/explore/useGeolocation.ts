@@ -17,10 +17,6 @@ const MESSAGES: Record<number, string> = {
   3: "Finding your location took too long. Try again, or search for a place instead.",
 };
 
-/**
- * One-shot browser geolocation, only ever called after the user has agreed in the consent step.
- * The position is returned to the caller and kept in memory only (never stored or put in the URL).
- */
 export function useGeolocation() {
   const [state, setState] = useState<GeoState>({ status: "idle" });
 

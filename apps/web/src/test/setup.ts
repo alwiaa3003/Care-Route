@@ -8,7 +8,6 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-// jsdom has no matchMedia or ResizeObserver; components only use them for layout.
 if (!window.matchMedia) {
   window.matchMedia = (query: string) =>
     ({

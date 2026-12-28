@@ -4,13 +4,11 @@ import type { ReactElement } from "react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { vi } from "vitest";
 
-/** Renders the current URL so a test can check what was (or was not) put into it. */
 function LocationProbe() {
   const location = useLocation();
   return <output data-testid="location">{`${location.pathname}${location.search}${location.hash}`}</output>;
 }
 
-/** Render a page inside the same providers the app uses: a fresh query cache and an in-memory router. */
 export function renderPage(ui: ReactElement, { url = "/", path = "*" }: { url?: string; path?: string } = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   return render(
@@ -31,10 +29,6 @@ export interface FetchCall {
   body: unknown;
 }
 
-/**
- * Replaces fetch with a router over test handlers, keyed by "METHOD /path" (path without the API base or
- * query). Every call is recorded; an unhandled call fails the request with a 404 so it shows up in a test.
- */
 export function stubFetch(handlers: Record<string, (call: FetchCall) => { status?: number; body: unknown }>) {
   const calls: FetchCall[] = [];
   const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {

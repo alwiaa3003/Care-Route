@@ -39,7 +39,6 @@ def main(argv: list[str] | None = None) -> int:
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
     )
 
-    # Imports are deferred so each step only loads what it needs.
     if args.command == "download":
         from .download import fetch_all
 

@@ -7,7 +7,6 @@ interface Props {
   onCancel: () => void;
 }
 
-/** Explains exactly what happens to the user's location before the browser prompt is shown. */
 export function LocationConsent({ busy, error, onConfirm, onCancel }: Props) {
   return (
     <div className="consent card" role="dialog" aria-modal="false" aria-labelledby="consent-title">

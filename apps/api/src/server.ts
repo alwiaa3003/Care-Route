@@ -13,7 +13,6 @@ const app = createApp({ db, travel, config, logger });
 
 const server = app.listen(config.API_PORT, () => {
   logger.info({ port: config.API_PORT, routing: travel.providerName }, "CareRoute API listening");
-  // Simplifying ~770 boundary polygons takes a few seconds; do it once up front instead of on a user's request.
   Promise.all([boundaries(db, "states"), boundaries(db, "districts")]).catch((err: unknown) =>
     logger.warn({ err }, "could not pre-build boundary GeoJSON"),
   );

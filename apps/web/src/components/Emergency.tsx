@@ -1,7 +1,6 @@
 import { EMERGENCY_NUMBERS } from "@careroute/shared";
 import { PhoneIcon } from "./Icons";
 
-/** Thin strip shown on every page, above everything else. */
 export function EmergencyStrip() {
   return (
     <aside className="emergency-strip" aria-label="Emergency numbers">
@@ -20,7 +19,6 @@ export function EmergencyStrip() {
   );
 }
 
-/** Prominent call-first card used before any emergency-related results. */
 export function EmergencyCallCard() {
   return (
     <section className="card emergency-card" aria-labelledby="emergency-card-title">

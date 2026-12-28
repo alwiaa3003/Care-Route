@@ -1,8 +1,3 @@
-/**
- * API contract shared by the Express API and the React app.
- * Request schemas are Zod schemas (validated on the server, reused by the client);
- * responses are plain TypeScript types.
- */
 import { z } from "zod";
 import {
   ACCESS_CLASSES,
@@ -22,13 +17,8 @@ import {
   type TravelMode,
 } from "./taxonomy.js";
 
-// ---------------------------------------------------------------------------
-// Shared primitives
-// ---------------------------------------------------------------------------
-
 export const latitude = z.coerce.number().min(-90).max(90);
 export const longitude = z.coerce.number().min(-180).max(180);
-/** Bounding box "minLon,minLat,maxLon,maxLat". */
 export const bboxSchema = z
   .string()
   .transform((s, ctx) => {
@@ -59,10 +49,6 @@ export const evidenceScope = z.enum(EVIDENCE_SCOPES);
 export const accessClass = z.enum(ACCESS_CLASSES);
 export const ownership = z.enum(OWNERSHIP_TYPES);
 
-// ---------------------------------------------------------------------------
-// Requests
-// ---------------------------------------------------------------------------
-
 export const facilitiesQuerySchema = z.object({
   bbox: bboxSchema.optional(),
   category: csvEnum(CATEGORY_CODES).optional(),
@@ -73,7 +59,6 @@ export const facilitiesQuerySchema = z.object({
   district: z.coerce.number().int().positive().optional(),
   q: z.string().trim().min(2).max(100).optional(),
   limit: z.coerce.number().int().min(1).max(5000).default(500),
-  /** Opaque pagination cursor returned as nextCursor. */
   cursor: z.string().uuid().optional(),
 });
 export type FacilitiesQuery = z.infer<typeof facilitiesQuerySchema>;
@@ -125,10 +110,6 @@ export const accessGridQuerySchema = z.object({
   scope: evidenceScope.default("confirmed"),
 });
 
-// ---------------------------------------------------------------------------
-// Responses
-// ---------------------------------------------------------------------------
-
 export interface ApiErrorBody {
   error: { code: string; message: string; details?: unknown };
 }
@@ -136,7 +117,6 @@ export interface ApiErrorBody {
 export interface ServiceEvidence {
   service: ServiceCode;
   level: EvidenceLevel;
-  /** False when a source explicitly reports the service as unavailable. */
   reportedUnavailable: boolean;
   claims: {
     source: string;
@@ -157,7 +137,6 @@ export interface FacilitySummary {
   lon: number;
   district: string | null;
   state: string | null;
-  /** Best evidence level per service (only services with some evidence are listed). */
   services: Partial<Record<ServiceCode, EvidenceLevel>>;
   completeness: number;
 }
@@ -208,7 +187,6 @@ export interface TravelEstimate {
   method: TravelMethod;
   distanceKm: number;
   durationMin: number | null;
-  /** Straight-line distance, always provided for transparency. */
   straightLineKm: number;
 }
 
@@ -223,7 +201,6 @@ export interface Recommendation {
   facility: FacilitySummary;
   evidenceLevel: EvidenceLevel;
   travel: TravelEstimate;
-  /** True if the facility is on the evidence/time Pareto frontier. */
   recommended: boolean;
   reasons: Reason[];
 }
@@ -242,7 +219,6 @@ export interface RouteResponse {
   facilityId: string;
   mode: "driving" | "walking";
   travel: TravelEstimate;
-  /** GeoJSON LineString in [lon, lat]; null when routing is unavailable. */
   geometry: { type: "LineString"; coordinates: [number, number][] } | null;
   provider: string;
   message: string | null;
@@ -288,7 +264,6 @@ export interface DistrictAccessRow {
   shareWithin30: number | null;
   shareWithin60: number | null;
   shareWithin120: number | null;
-  /** Travel-time-weighted facilities per 10,000 women (E2SFCA); not a capacity measure. */
   e2sfcaPer10k: number | null;
   facilityCount: number;
   accessClass: AccessClass;
@@ -350,7 +325,6 @@ export interface MetaResponse {
   analysis: {
     runId: number;
     createdAt: string;
-    /** Official facility counts the map was checked against, e.g. "Health Dynamics of India 2024-25, MoHFW"; null if not checked. */
     officialCounts: string | null;
   } | null;
   data: { facilitiesLoadedAt: string | null; facilityCount: number };
@@ -363,7 +337,6 @@ export interface ClusterFeatureProps {
   womenAffected: number;
   womenUnreachable: number;
   cellCount: number;
-  /** Null when no cell in the cluster can reach a facility over land. */
   minutesMean: number | null;
   minutesMax: number | null;
   states: string[];

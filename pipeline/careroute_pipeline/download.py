@@ -1,10 +1,3 @@
-"""Download raw inputs into data/raw and record provenance in a manifest.
-
-Every file gets: source code, requested URL, final URL after redirects,
-HTTP Last-Modified, byte size, SHA-256 and retrieval time. Files that already
-exist with a manifest entry are skipped unless ``force`` is set.
-"""
-
 from __future__ import annotations
 
 import hashlib
@@ -35,7 +28,6 @@ def _save_manifest(m: dict) -> None:
 
 
 def _params(d: Download) -> list[tuple[str, str]]:
-    # WCS needs the "subset" key twice; keys like "subset2" are folded back.
     return [("subset" if k.startswith("subset") else k, v) for k, v in d.params.items()]
 
 
@@ -81,7 +73,7 @@ def fetch(d: Download, *, force: bool = False, session: requests.Session | None 
         "retrieved_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "description": d.description,
     }
-    manifest = _load_manifest()  # re-read: parallel runs may have written
+    manifest = _load_manifest()
     manifest[d.dest] = entry
     _save_manifest(manifest)
     log.info("fetched %s (%.1f MB in %.0fs)", d.dest, entry["bytes"] / 1e6, time.monotonic() - started)

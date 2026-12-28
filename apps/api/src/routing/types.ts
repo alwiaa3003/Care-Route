@@ -6,9 +6,7 @@ export interface LatLon {
 }
 
 export interface TableResult {
-  /** Seconds per destination; null where the router found no route. */
   durations: (number | null)[];
-  /** Metres per destination; null where the router found no route. */
   distances: (number | null)[];
 }
 

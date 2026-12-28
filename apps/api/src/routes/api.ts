@@ -39,7 +39,6 @@ const comboSchema = z.object({
   scope: evidenceScope.default("confirmed"),
   state: optionalId,
 });
-/** Largest bbox (in square degrees) served as hexagons; larger views use the district layer. */
 export const MAX_GRID_BBOX_DEG2 = 36;
 
 const cache = (res: Response, seconds: number) => res.set("Cache-Control", `public, max-age=${seconds}`);
@@ -72,7 +71,6 @@ export function apiRouter(db: Db, travel: TravelService, routingLimiter: Request
     res.status(database === "ok" ? 200 : 503).json({ status: database === "ok" ? "ok" : "degraded", database, routing: travel.providerName });
   });
 
-  // ---- Reference data -----------------------------------------------------------------------------
   r.get("/meta", async (_req, res) => {
     cache(res, 600).json(await getMeta(db));
   });
@@ -93,7 +91,6 @@ export function apiRouter(db: Db, travel: TravelService, routingLimiter: Request
     sendJsonText(res, await boundaries(db, "districts", state));
   });
 
-  // ---- Facilities and places ---------------------------------------------------------------------
   r.get("/facilities", async (req, res) => {
     const q = facilitiesQuerySchema.parse(req.query);
     cache(res, 300).json(await listFacilities(db, q));
@@ -110,7 +107,6 @@ export function apiRouter(db: Db, travel: TravelService, routingLimiter: Request
     cache(res, 3600).json(await searchPlaces(db, q.q, q.limit));
   });
 
-  // ---- Recommendations and routing (user location only ever in POST bodies) ----------------------
   r.post("/recommendations", routingLimiter, noStore, async (req, res) => {
     const body = recommendationRequestSchema.parse(req.body);
     res.json(await recommend(db, travel, body));
@@ -180,7 +176,6 @@ export function apiRouter(db: Db, travel: TravelService, routingLimiter: Request
     );
   });
 
-  // ---- Insights ----------------------------------------------------------------------------------
   r.get("/insights/summary", async (req, res) => {
     const q = insightsQuerySchema.parse(req.query);
     cache(res, 300).json(await insightsSummary(db, { state: q.state, district: q.district, category: q.category }));

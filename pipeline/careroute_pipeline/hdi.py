@@ -1,29 +1,3 @@
-"""Official state counts of public facilities from *Health Dynamics of India*, MoHFW.
-
-*Health Dynamics of India (Infrastructure & Human Resources)* (formerly *Rural Health Statistics*) is
-the Ministry of Health and Family Welfare's annual publication of state-reported facility counts. The
-PDF is downloaded by hand into ``data/raw/hdi/`` (see docs/data-sources.md). This module reads two of
-its state-wise tables:
-
-* "Number of Sub-Centres, PHCs, CHCs functioning in rural & urban areas" (Table 1 in 2024-25), and
-* "Number of Sub Divisional Hospital, District Hospital & Medical Colleges functioning" (Table 2).
-
-Tables are found by their titles rather than page numbers, every column is checked against the
-publication's own All India row, and the result is written to ``data/interim/hdi_state_counts.csv``
-in the long format that ``coverage.py`` reads::
-
-    state, category, official_count, table_ref, as_on, edition
-
-CareRoute's categories combine the publication's columns as follows:
-
-* ``sub_centre``, ``phc``, ``chc``: rural + urban. OpenStreetMap and the government directories it
-  imported do not separate urban from rural facilities, and CareRoute maps both.
-* ``sub_district_hospital``: standalone SDH + SDH functioning as a medical college.
-* ``district_hospital``: standalone DH + DH functioning as a medical college. Some of the latter are
-  mapped under their medical-college names, so coverage of district hospitals can be understated.
-  This errs towards "data gap" rather than "underserved". Standalone medical colleges are not counted.
-"""
-
 from __future__ import annotations
 
 import csv
@@ -48,11 +22,9 @@ AS_ON = re.compile(r"as on (\d{1,2})(?:st|nd|rd|th)?\s+([a-z]+),?\s+(\d{4})", re
 MONTHS = {m: i for i, m in enumerate(["january", "february", "march", "april", "may", "june", "july", "august",
                                       "september", "october", "november", "december"], start=1)}
 
-# Column layout of each table, left to right after the state name.
 PRIMARY_COLUMNS = ("sc_rural", "sc_urban", "phc_rural", "phc_urban", "chc_rural", "chc_urban")
 HOSPITAL_COLUMNS = ("sdh", "sdh_as_mc", "dh", "dh_as_mc", "mc")
 
-# CareRoute category -> (table, columns summed, how each column is described in table_ref).
 CATEGORY_SOURCES = {
     "sub_centre": ("primary", (("sc_rural", "rural"), ("sc_urban", "urban"))),
     "phc": ("primary", (("phc_rural", "rural"), ("phc_urban", "urban"))),
@@ -64,12 +36,10 @@ CATEGORY_SOURCES = {
 
 @dataclass
 class StateTable:
-    """One parsed state-wise table."""
-
-    number: str | None          # "Table 1", as printed
-    printed_page: str | None     # page number printed on the page
+    number: str | None
+    printed_page: str | None
     as_on: date
-    rows: dict[str, dict[str, int]]  # state name -> column -> count
+    rows: dict[str, dict[str, int]]
 
     @property
     def ref(self) -> str:
@@ -88,7 +58,6 @@ def parse_as_on(text: str) -> date:
 
 
 def edition_for(as_on: date) -> str:
-    """Editions are named after the financial year (April-March) that ends on or before the reference date."""
     start = as_on.year - 1 if as_on.month <= 3 else as_on.year
     return f"{start}-{(start + 1) % 100:02d}"
 
@@ -99,11 +68,6 @@ def _clean_state(name: str) -> str:
 
 
 def parse_state_table(text: str, columns: tuple[str, ...]) -> StateTable:
-    """Parse a state-wise table from a page's extracted text and check it against its All India row.
-
-    Rows look like ``"1 Andhra Pradesh 11068 18 1144 559 139 34"``. A long state name may wrap around
-    its row, leaving the name's first part on the line above and the rest on the line below.
-    """
     n = len(columns)
     row_re = re.compile(rf"^(\d{{1,2}})\s+(.*?)\s*((?:\d[\d,]*\s+){{{n - 1}}}\d[\d,]*)$")
     total_re = re.compile(rf"^all india(?:\s*/\s*total)?\s+((?:\d[\d,]*\s+){{{n - 1}}}\d[\d,]*)$", re.IGNORECASE)
@@ -124,7 +88,7 @@ def parse_state_table(text: str, columns: tuple[str, ...]) -> StateTable:
         if not m or i in used_as_name:
             continue
         name = m.group(2)
-        if not name:  # wrapped name: first part above the numbers, the rest below
+        if not name:
             before = lines[i - 1] if i > 0 else ""
             after = lines[i + 1] if i + 1 < len(lines) else ""
             if row_re.match(before) or row_re.match(after) or total_re.match(after):
@@ -156,7 +120,7 @@ def find_pdf(directory: Path | None = None) -> Path:
     directory = directory or HDI_RAW_DIR
     pdfs = sorted(directory.glob("*.pdf"))
     if not pdfs:
-        raise FileNotFoundError(f"no Health Dynamics of India PDF in {directory} (see docs/data-sources.md)")
+        raise FileNotFoundError(f"no Health Dynamics of India PDF in {directory} (see README.md)")
     if len(pdfs) > 1:
         raise ValueError(f"more than one PDF in {directory}; pass the one to use with --pdf: "
                          + ", ".join(p.name for p in pdfs))
@@ -172,7 +136,6 @@ def read_tables(pdf_path: Path) -> tuple[StateTable, StateTable]:
             text = page.extract_text() or ""
             if "all india" not in text.lower():
                 continue
-            # Titles can wrap; match against the text with line breaks folded into spaces.
             flat = re.sub(r"\s+", " ", text)
             if PRIMARY_TITLE.search(flat):
                 found["primary"].append(text)
@@ -211,10 +174,6 @@ def state_counts(primary: StateTable, hospital: StateTable) -> list[dict[str, ob
 
 
 def build_hdi(pdf_path: Path | None = None) -> Path | None:
-    """Extract the official counts. Without a PDF, log a warning and return None: coverage is then unknown.
-
-    Counts extracted earlier are removed first, so a missing PDF never leaves stale counts in use.
-    """
     if pdf_path is None:
         try:
             pdf_path = find_pdf()

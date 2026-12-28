@@ -201,7 +201,6 @@ export async function nationalAccess(db: Db, filter: Partial<Combo>): Promise<Na
   }));
 }
 
-/** H3 hexagons in a bbox as a GeoJSON FeatureCollection string (built in SQL). */
 export async function accessGrid(
   db: Db,
   c: Combo,
@@ -226,11 +225,6 @@ export async function accessGrid(
   return rows[0]!.fc;
 }
 
-/**
- * Underserved/data-gap clusters with their explanations, as GeoJSON points at each cluster's centroid.
- * The footprints are large (hundreds of thousands of vertices nationally), so the map draws them from
- * the /tiles/clusters vector tiles and joins on the shared id.
- */
 export async function clusters(db: Db, c: Combo, stateId?: number): Promise<string> {
   const run = await currentRun(db);
   if (!run) return '{"type":"FeatureCollection","features":[]}';
@@ -287,7 +281,6 @@ export async function coverage(db: Db): Promise<CoverageRow[]> {
 
 const boundaryCache = new Map<string, string>();
 
-/** Simplified Survey of India boundaries as GeoJSON (cached; boundaries only change on a pipeline load). */
 export async function boundaries(db: Db, level: "states" | "districts", stateId?: number): Promise<string> {
   const key = `${level}:${stateId ?? "all"}`;
   const hit = boundaryCache.get(key);

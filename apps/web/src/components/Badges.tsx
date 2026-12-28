@@ -2,7 +2,6 @@ import { EVIDENCE, type EvidenceLevel, type TravelEstimate } from "@careroute/sh
 import { EVIDENCE_COLORS } from "../lib/colors";
 import { CheckIcon } from "./Icons";
 
-/** Evidence level for one service. Colour is never the only cue: the label always shows. */
 export function EvidenceBadge({ level, compact = false }: { level: EvidenceLevel; compact?: boolean }) {
   const info = EVIDENCE[level];
   const label = compact && level === "expected" ? "Expected (norms)" : info.label;
@@ -18,7 +17,6 @@ export function EvidenceBadge({ level, compact = false }: { level: EvidenceLevel
   );
 }
 
-/** Whether a travel figure is a real road route or a straight-line estimate. */
 export function TravelMethodBadge({ method }: { method: TravelEstimate["method"] }) {
   return method === "road_route" ? (
     <span className="badge badge--road">Road route</span>

@@ -1,9 +1,5 @@
 import { pino, type DestinationStream, type Logger } from "pino";
 
-/**
- * Logs never contain request bodies, query strings, IP addresses or credentials: user locations are
- * sent only in POST bodies, and search text can itself be a location.
- */
 export function createLogger(level: string, destination?: DestinationStream): Logger {
   const options = {
     level,
@@ -15,7 +11,6 @@ export function createLogger(level: string, destination?: DestinationStream): Lo
   return destination ? pino(options, destination) : pino(options);
 }
 
-/** Path without the query string, for request logs. */
 export function pathOnly(url: string | undefined): string {
   if (!url) return "";
   const i = url.indexOf("?");

@@ -1,5 +1,3 @@
-"""Coordinate validation rules for facility records."""
-
 from __future__ import annotations
 
 import math
@@ -10,7 +8,6 @@ INDIA_LAT = (6.0, 38.0)
 
 
 def basic_coordinate_problem(lon: float | None, lat: float | None) -> str | None:
-    """Return a reason string if the coordinate is unusable, else None."""
     if lon is None or lat is None:
         return "missing_coordinates"
     if not (math.isfinite(lon) and math.isfinite(lat)):
@@ -32,13 +29,6 @@ def decimal_places(value: float, max_places: int = 8) -> int:
 
 
 def precision_m(lon: float, lat: float, osm_type: str, area_m2: float | None, imported: bool) -> int:
-    """Rough positional uncertainty in metres.
-
-    OSM nodes are placed by mappers (about 10 m). Building/area outlines are
-    represented by a point inside the outline, so the uncertainty is about
-    half the outline's width. Records imported from the 2017 government
-    directory are documented as within 150-200 m of the true location.
-    """
     places = min(decimal_places(lon), decimal_places(lat))
     from_digits = {0: 100_000, 1: 10_000, 2: 1_000, 3: 100, 4: 10}.get(places, 1)
     base = 10
@@ -50,6 +40,5 @@ def precision_m(lon: float, lat: float, osm_type: str, area_m2: float | None, im
 
 
 def shared_coordinate_keys(coords: list[tuple[float, float]], threshold: int = 3, digits: int = 5) -> set[tuple]:
-    """Coordinates (rounded) shared by at least ``threshold`` records: likely placeholder positions."""
     counts = Counter((round(lon, digits), round(lat, digits)) for lon, lat in coords)
     return {k for k, n in counts.items() if n >= threshold}

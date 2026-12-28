@@ -1,5 +1,3 @@
-// Create the test database named by TEST_DATABASE_URL (if missing) and apply every migration to it.
-// Used by the API integration tests; never touches DATABASE_URL.
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { config } from "dotenv";
@@ -29,7 +27,6 @@ if (!rowCount) {
 }
 await client.end();
 
-// The package's exports map hides its bin file from require.resolve, so use the hoisted path.
 const cli = fileURLToPath(new URL("../node_modules/node-pg-migrate/bin/node-pg-migrate.js", import.meta.url));
 const result = spawnSync(
   process.execPath,

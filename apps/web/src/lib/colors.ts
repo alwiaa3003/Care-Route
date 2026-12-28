@@ -1,9 +1,5 @@
 import type { AccessClass, EvidenceLevel } from "@careroute/shared";
 
-/*
- * Data colours as literal values for MapLibre and SVG (CSS variables cannot be read by WebGL styles).
- * Keep in sync with styles/tokens.css; both were checked with the dataviz palette validator.
- */
 export const EVIDENCE_COLORS: Record<EvidenceLevel, string> = {
   verified: "#02468b",
   reported: "#337bd0",
@@ -18,7 +14,6 @@ export const ACCESS_COLORS: Record<AccessClass, string> = {
   no_data: "#dcd6cc",
 };
 
-/** Sequential burden ramp, light (near zero) to dark (most). */
 export const SEQ_RAMP = ["#fbe2d9", "#f0b9a4", "#df8d6d", "#c76239", "#a24112", "#732b09"] as const;
 
 export const CHART_1 = "#2b3a9e";

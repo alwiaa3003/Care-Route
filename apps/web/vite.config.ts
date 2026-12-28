@@ -1,8 +1,6 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
-// In development the API runs separately (npm run dev:api) and Vite proxies /api to it, so the
-// browser only ever talks to one origin.
 const apiTarget = process.env.CAREROUTE_API_PROXY ?? "http://localhost:4000";
 
 export default defineConfig({

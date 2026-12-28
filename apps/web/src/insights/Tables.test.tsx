@@ -13,7 +13,6 @@ const option = (id: string, evidenceLevel: Option["evidenceLevel"], minutesModel
   straightLineKm: minutesModelled / 3,
 });
 
-// Mirrors a real case: the nearest verified facility is far, a reported one is close, an expected one closer.
 const options = [option("v", "verified", 634), option("r", "reported", 66.6), option("e", "expected", 34.1)];
 
 describe("nearestInScope", () => {

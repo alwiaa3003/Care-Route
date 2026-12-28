@@ -1,16 +1,3 @@
-/**
- * Facility recommendations without a numeric score.
- *
- * 1. Candidates: the nearest facilities (straight line, within SEARCH_RADIUS_KM) at each evidence level
- *    for the requested service, so that a farther verified option is considered next to a nearer
- *    expected one. AYUSH-only facilities are excluded, and services a source reports as unavailable
- *    are excluded (facility_service_best returns 'unknown' for them).
- * 2. Travel: one road-routing table request; a labelled straight-line estimate if routing fails.
- * 3. Recommended = the Pareto frontier over (evidence strength, travel time): an option is shown as
- *    recommended unless another option is at least as well evidenced and at least as close. Facilities
- *    with restricted eligibility are listed but never put on the frontier.
- * 4. Every option carries plain-language reasons: evidence, travel, trade-offs, missing details.
- */
 import {
   EMERGENCY_NUMBERS,
   EVIDENCE,
@@ -111,7 +98,6 @@ function missingReasons(c: CandidateRow): Reason[] {
   return out;
 }
 
-/** Indices of options not dominated in (evidence rank, travel time). Ties in both keep the first. */
 export function paretoFrontier(items: { rank: number; minutes: number }[]): number[] {
   const order = items.map((_, i) => i).sort((a, b) => items[a]!.minutes - items[b]!.minutes || items[b]!.rank - items[a]!.rank);
   const keep: number[] = [];

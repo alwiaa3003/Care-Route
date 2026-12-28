@@ -1,21 +1,8 @@
-"""Turn raw OSM health objects into CareRoute facility records.
-
-Every rule here is deterministic and documented in docs/methodology. The
-general principle: never invent information. A service is only attached to a
-facility when a source states it (tags, or the facility's own name), when a
-current certification verifies it, or, labelled as "expected", when national
-norms assign it to that public facility type.
-"""
-
 from __future__ import annotations
 
 import re
 import unicodedata
 from dataclasses import dataclass, field
-
-# ---------------------------------------------------------------------------
-# Names
-# ---------------------------------------------------------------------------
 
 _ABBREVIATIONS = {
     "phc": "primary health centre",
@@ -45,7 +32,6 @@ _SPACE = re.compile(r"\s+")
 
 
 def normalise_name(name: str | None) -> str:
-    """Lower-case, strip punctuation and expand common Indian health-facility abbreviations."""
     if not name:
         return ""
     s = unicodedata.normalize("NFKC", name).lower()
@@ -65,7 +51,6 @@ def clean_display_name(name: str | None) -> str | None:
 
 
 def display_name(tags: dict[str, str]) -> str | None:
-    """English name when the main name has no Latin letters (e.g. Punjabi or Kannada script)."""
     name = clean_display_name(tags.get("name"))
     name_en = clean_display_name(tags.get("name:en"))
     if name and not re.search(r"[A-Za-z]", name) and name_en:
@@ -74,18 +59,11 @@ def display_name(tags: dict[str, str]) -> str | None:
 
 
 def classification_text(tags: dict[str, str]) -> str:
-    """Normalised text used for rule matching: name plus English name (if different)."""
     parts = [tags.get("name") or "", tags.get("name:en") or ""]
     joined = " ".join(dict.fromkeys(p for p in parts if p))
     return normalise_name(joined)
 
 
-# ---------------------------------------------------------------------------
-# Inclusion
-# ---------------------------------------------------------------------------
-
-# healthcare=* values that are out of scope (not facilities offering the
-# services CareRoute covers) unless the object is also tagged as a hospital/clinic.
 EXCLUDED_HEALTHCARE = {
     "pharmacy", "dentist", "optometrist", "physiotherapist", "psychotherapist", "podiatrist", "audiologist",
     "speech_therapist", "occupational_therapist", "alternative", "blood_donation", "blood_bank",
@@ -98,7 +76,6 @@ _ELDER_CARE = re.compile(r"\b(old age|senior citizen|elderly|vridh|vriddh|ashram
 
 
 def inclusion(tags: dict[str, str]) -> tuple[bool, str]:
-    """Decide whether an OSM object is an in-scope health facility. Returns (include, reason)."""
     name = classification_text(tags)
     amenity = (tags.get("amenity") or "").split(";")[0]
     hc = tags.get("healthcare")
@@ -112,7 +89,6 @@ def inclusion(tags: dict[str, str]) -> tuple[bool, str]:
     if _DENTAL_ONLY.search(name) or speciality in ("dentistry", "orthodontics"):
         return False, "dental"
     if amenity == "nursing_home":
-        # In India "nursing home" usually means a small private hospital; OSM uses the tag for elder care.
         if _ELDER_CARE.search(name):
             return False, "elder_care"
         if re.search(r"\b(hospital|maternity|nursing home|clinic)\b", name):
@@ -121,7 +97,6 @@ def inclusion(tags: dict[str, str]) -> tuple[bool, str]:
     if amenity in ("hospital", "clinic", "doctors", "health_post"):
         return True, f"amenity={amenity}"
     if hc == "yes":
-        # Too vague on its own: include only when the name or government type identifies the facility.
         if classify_category(tags) != "other":
             return True, "healthcare=yes_named"
         return False, "healthcare=yes_unclear"
@@ -130,16 +105,10 @@ def inclusion(tags: dict[str, str]) -> tuple[bool, str]:
     return False, f"healthcare={hc}" if hc else "no_health_tag"
 
 
-# ---------------------------------------------------------------------------
-# Category
-# ---------------------------------------------------------------------------
-
-_R = lambda p: re.compile(p)  # noqa: E731
+_R = lambda p: re.compile(p)
 CATEGORY_RULES: list[tuple[str, re.Pattern]] = [
     ("medical_college", _R(r"\b(medical college|aiims|all india institute of medical sciences|institute of medical sciences|"
                            r"medical sciences|postgraduate institute|pgimer|medical university)\b")),
-    # "Civil hospital" is deliberately not here: it is the district hospital in some states (e.g. Punjab)
-    # but a sub-district hospital in others (e.g. Madhya Pradesh), so its level is left unstated.
     ("district_hospital", _R(r"\b(district (headquarters? )?(hospital|women hospital|womens hospital)|"
                              r"zila (chikitsalaya|aspatal|hospital)|jilla (hospital|aspatal)|sadar hospital|"
                              r"district (women|womens|female|joint|combined) hospital)\b")),
@@ -164,7 +133,6 @@ _CLINIC = _R(r"\b(clinic|polyclinic|dispensary|aushadhalaya|dawakhana|doctor|dr)
 
 
 GOVERNMENT_TYPE_CATEGORIES: dict[str, str] = {
-    # The 2019-21 import stored the government directory's facility type in `description`.
     "subcentre": "sub_centre",
     "sub centre": "sub_centre",
     "health sub centre": "sub_centre",
@@ -198,7 +166,6 @@ PUBLIC_GOVERNMENT_TYPES = {"subcentre", "sub centre", "health sub centre", "sub 
 
 
 def government_type(tags: dict[str, str]) -> str | None:
-    """Normalised government facility type from an imported record's description, if recognised."""
     if "opengovernmentdata" not in (tags.get("source") or "").lower().replace(" ", ""):
         return None
     desc = normalise_name(tags.get("description"))
@@ -217,7 +184,6 @@ def classify_category(tags: dict[str, str]) -> str:
     if gov:
         return GOVERNMENT_TYPE_CATEGORIES[gov]
 
-    # Explicit health_facility:type values.
     explicit = {
         "district_hospital": "district_hospital",
         "community_health_centre": "chc",
@@ -246,13 +212,9 @@ def classify_category(tags: dict[str, str]) -> str:
     if amenity in ("clinic", "doctors") or hc in ("clinic", "doctor") or _CLINIC.search(name):
         return "clinic"
     if amenity == "health_post":
-        return "sub_centre"  # village health posts are sub-centre level in the Indian system
+        return "sub_centre"
     return "other"
 
-
-# ---------------------------------------------------------------------------
-# Ownership, system of medicine, eligibility
-# ---------------------------------------------------------------------------
 
 _PUBLIC_CATEGORIES = {"sub_centre", "phc", "chc", "sub_district_hospital", "district_hospital"}
 _PUBLIC_NAME = _R(r"\b(government|sarkari|rajkiya|municipal|corporation hospital|esi|esic|railway|cghs|"
@@ -285,15 +247,12 @@ def classify_ownership(tags: dict[str, str], category: str) -> str:
 
 @dataclass(frozen=True)
 class StateLevelName:
-    """A state's own name for a public facility level, with the official source for it."""
-
     state: str
     pattern: re.Pattern
     category: str
     source: str
 
 
-# Names matched against the normalised name, or the government directory's facility type.
 STATE_LEVEL_NAMES = (
     StateLevelName(
         "Maharashtra", _R(r"\b(rural hospital|gramin rugnalaya|grameen rugnalaya|ग्रामीण रुग्णालय)\b"), "chc",
@@ -305,16 +264,12 @@ STATE_LEVEL_NAMES = (
         "Chapter 1: Community Health Centres are \"known as Rural Hospitals (RHs)/ Block Primary Health Centres "
         "(BPHCs) in West Bengal\"."),
 )
-# Only facilities whose level is otherwise unstated (or, in West Bengal, BPHCs read as PHCs) are reclassified.
 STATE_LEVEL_FROM = {"hospital", "phc"}
-# Private and charitable hospitals that use these words in their names, e.g. the teaching hospitals
-# Acharya Vinoba Bhave Rural Hospital (Sawangi) and Pravara Rural Hospital (Loni).
 _NOT_STATE_LEVEL = _R(r"\b(medical college|institute|university|sciences|research|trust|charitable|mission|"
                       r"foundation|society|private|shri|shree|sri|sant|baba|acharya vinoba bhave|pravara)\b")
 
 
 def state_level_name(category: str, ownership: str, tags: dict[str, str], state: str | None) -> StateLevelName | None:
-    """The rule that gives this facility its official level from the state's own naming, if one applies."""
     if not state or category not in STATE_LEVEL_FROM or ownership in ("private", "charitable"):
         return None
     name = classification_text(tags)
@@ -328,7 +283,6 @@ def state_level_name(category: str, ownership: str, tags: dict[str, str], state:
 
 
 def apply_state_level_name(record: "FacilityRecord", state: str | None) -> StateLevelName | None:
-    """Reclassify ``record`` in place when its state names the level differently; return the rule used."""
     rule = state_level_name(record.category, record.ownership, record.tags, state)
     if rule is None:
         return None
@@ -368,15 +322,10 @@ def eligibility_note(tags: dict[str, str]) -> str | None:
     return None
 
 
-# ---------------------------------------------------------------------------
-# Contacts and address
-# ---------------------------------------------------------------------------
-
 _PHONE_SPLIT = re.compile(r"[;,/]|\s{2,}")
 
 
 def normalise_phone(raw: str | None) -> list[str]:
-    """Return valid Indian phone numbers in E.164-like form (+91...). Invalid values are dropped."""
     if not raw:
         return []
     out = []
@@ -395,7 +344,7 @@ def normalise_phone(raw: str | None) -> list[str]:
             if number not in out:
                 out.append(number)
         elif digits in ("108", "102", "112", "104"):
-            continue  # emergency short codes are not facility contacts
+            continue
     return out
 
 
@@ -426,7 +375,6 @@ def normalise_pincode(raw: str | None) -> str | None:
 
 
 def build_address(tags: dict[str, str]) -> tuple[str | None, str | None]:
-    """Return (address, locality) using only address tags present on the object."""
     if tags.get("addr:full"):
         full = clean_display_name(tags["addr:full"])
         return full, clean_display_name(tags.get("addr:city") or tags.get("addr:district"))
@@ -446,15 +394,10 @@ def build_address(tags: dict[str, str]) -> tuple[str | None, str | None]:
     return (", ".join(deduped) or None), locality
 
 
-# ---------------------------------------------------------------------------
-# Service evidence from source data
-# ---------------------------------------------------------------------------
-
-
 @dataclass(frozen=True)
 class ServiceClaim:
     service: str
-    level: str  # 'reported' for source-derived claims
+    level: str
     available: bool
     detail: str
 
@@ -482,7 +425,6 @@ SPECIALITY_SERVICES: dict[str, list[str]] = {
     "blood_check": ["diagnostics"],
 }
 
-# Free-text facility lists carried over from the government hospital directory (health_facility:type).
 FACILITY_LIST_RULES: list[tuple[re.Pattern, list[str], str]] = [
     (_R(r"\b(obstetrics? (and|&) gyn\w*|gynae\w*|gyne\w*|labour room|delivery)\b"), ["gynaecology", "obstetrics"],
      "Government hospital directory facility list mentions obstetrics/gynaecology"),
@@ -510,7 +452,6 @@ NAME_SERVICE_RULES: list[tuple[re.Pattern, list[str], str]] = [
     (_R(r"\b(trauma centre|emergency|casualty)\b"), ["emergency"], "Facility name indicates emergency services"),
 ]
 
-# Names that indicate a single non-general specialty: general care is not assumed.
 _SINGLE_SPECIALTY = _R(
     r"\b(eye|netralaya|nethralaya|ophthalm\w*|ent|ear nose|ortho\w*|bone|skin|derma\w*|psychiatr\w*|mental|"
     r"neuro\w*|heart|cardiac|cardio\w*|kidney|nephro\w*|urology|cancer|onco\w*|ivf|fertility|test tube|physio\w*|"
@@ -523,7 +464,6 @@ GENERAL_CARE_CATEGORIES = {"hospital", "clinic", "phc", "chc", "sub_district_hos
 
 
 def service_claims_from_tags(tags: dict[str, str], category: str) -> list[ServiceClaim]:
-    """Service evidence stated by the source (tags and the facility's own name)."""
     claims: dict[tuple[str, bool], ServiceClaim] = {}
 
     def add(service: str, detail: str, available: bool = True) -> None:
@@ -552,7 +492,7 @@ def service_claims_from_tags(tags: dict[str, str], category: str) -> list[Servic
         add("emergency", "OpenStreetMap emergency=no (no emergency department)", available=False)
 
     facility_list = normalise_name(tags.get("health_facility:type"))
-    if len(facility_list.split()) > 2:  # free-text lists only, not single type codes
+    if len(facility_list.split()) > 2:
         for pattern, services_, detail in FACILITY_LIST_RULES:
             if pattern.search(facility_list):
                 for service in services_:
@@ -578,16 +518,11 @@ def service_claims_from_tags(tags: dict[str, str], category: str) -> list[Servic
             label = tags.get("amenity") or tags.get("healthcare") or category
             add("general_care", f"Facility type ({label}) indicates general outpatient care")
 
-    # A source stating the service is unavailable wins over a weaker positive claim for the same service.
     for (service, available), claim in list(claims.items()):
         if available and (service, False) in claims:
             del claims[(service, True)]
     return list(claims.values())
 
-
-# ---------------------------------------------------------------------------
-# Completeness
-# ---------------------------------------------------------------------------
 
 COMPLETENESS_FIELDS = ("address", "phone", "opening_hours", "ownership_known", "pincode", "web_or_email",
                        "specific_service")

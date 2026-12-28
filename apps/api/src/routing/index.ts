@@ -32,7 +32,6 @@ export function straightLineEstimate(origin: LatLon, dest: LatLon, profile: Prof
   };
 }
 
-/** Road travel to many destinations, falling back to labelled straight-line estimates. */
 export class TravelService {
   constructor(readonly provider: RoutingProvider | null) {}
 
@@ -55,7 +54,6 @@ export class TravelService {
         const dist = t.distances[i];
         const straight = round1(haversineMeters(origin.lat, origin.lon, d.lat, d.lon) / 1000);
         if (dur === null || dur === undefined || dist === null || dist === undefined) {
-          // No road route to this destination: say so with an estimate rather than hiding it.
           return straightLineEstimate(origin, d, profile);
         }
         return { method: "road_route", distanceKm: round1(dist / 1000), durationMin: round1(dur / 60), straightLineKm: straight };

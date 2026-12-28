@@ -105,10 +105,7 @@ def _link(rec_name, ftype, cand_name, category="hospital"):
 
 
 class TestNameSimilarity:
-    """Cases taken from the real LaQshya list against real OSM names."""
-
     def test_subset_names_are_not_matches(self):
-        # A plain token-set ratio scored all of these 100.
         assert _link("Area Hospital Gudur", "SDH", "Mukhyamantri Arogya Kendram Gudur").status == "unmatched"
         assert _link("J K Loan Hospital, Kota", "MC", "Government Medical College Hospital, Kota",
                      "medical_college").status == "unmatched"
@@ -139,7 +136,6 @@ class TestNameSimilarity:
         rec = {"facility_name": "GH Sector 10", "facility_type": "DH", "district": "Gurugram"}
         cands = _one("Civil Hospital Sector 10 Gurugram", district="Gurugram")
         assert link_record(rec, cands, "Gurugram").status == "matched"
-        # Different hospitals in the same district town stay apart.
         rec = {"facility_name": "Area Hospital Kamareddy", "facility_type": "DH", "district": "Kamareddy"}
         cands = _one("Balaji Hospital Kamareddy", district="Kamareddy")
         assert link_record(rec, cands, "Kamareddy").status == "unmatched"
@@ -196,11 +192,8 @@ class TestClaims:
 
 
 def test_record_named_as_rural_hospital_can_match_a_chc():
-    # Real case: LaQshya lists "RH Raigad Mahad" as a DH; the facility is Maharashtra's "Rural Hospital, Mahad",
-    # classified as a CHC because Maharashtra's rural hospitals are CHCs.
     rec = {"facility_name": "RH Raigad Mahad", "facility_type": "DH", "district": "Raigad"}
     assert link_record(rec, _one("Rural Hospital, Mahad", "chc", "Raigad"), "Raigad").status == "matched"
-    # Without the rural-hospital name, a DH record still never matches a CHC.
     rec = {"facility_name": "DH Mahad", "facility_type": "DH", "district": "Raigad"}
     r = link_record(rec, _one("Community Health Centre Mahad", "chc", "Raigad"), "Raigad")
     assert r.status == "unmatched" and "compatible type" in r.notes

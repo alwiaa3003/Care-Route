@@ -83,10 +83,9 @@ class TestFindDuplicates:
         sizes = sorted(len(c) for c in clusters)
         assert sizes == [1, 1, 2]
         merged = next(c for c in clusters if len(c) == 2)
-        assert merged[0] == 1  # highest priority becomes representative
+        assert merged[0] == 1
 
     def test_no_chaining(self):
-        # a~b and b~c are close, but a and c are 360 m apart: c must not be pulled into a's cluster.
         names = ["apex hospital"] * 3
         cats = ["hospital"] * 3
         lons = np.array([77.0, 77.0018, 77.0037])

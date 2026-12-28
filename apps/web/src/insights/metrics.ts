@@ -15,7 +15,6 @@ export const ACCESS_LABELS: Record<AccessClass, string> = {
   no_data: "Not assessed",
 };
 
-/** Share fields available for each threshold (the pipeline stores 30, 60 and 120 minutes). */
 export function shareAt(
   row: Pick<DistrictAccessRow, "shareWithin30" | "shareWithin60" | "shareWithin120">,
   minutes: number,
@@ -28,7 +27,6 @@ export function shareAt(
 export const tileShareField = (minutes: number) =>
   minutes <= 30 ? "share_within_30" : minutes <= 60 ? "share_within_60" : "share_within_120";
 
-/** Upper bin edges; the last bin is open-ended. Six bins map onto the six-step burden ramp. */
 export const MINUTE_BREAKS = [15, 30, 60, 120, 240] as const;
 export const UNREACHABLE_MINUTES = 1e6;
 export const BEYOND_BREAKS = [0.05, 0.15, 0.3, 0.5, 0.75] as const;
@@ -78,17 +76,14 @@ export function metricInfo(metric: MetricKey, service: ServiceCode) {
   }
 }
 
-/** Value used to colour a district for the chosen metric, or null when it has none. */
 export function districtValue(row: DistrictAccessRow, metric: MetricKey, service: ServiceCode): string | number | null {
   if (row.accessClass === "no_data") return null;
   if (metric === "access") return row.accessClass;
-  // No median means most women here cannot reach the service over land at all.
   if (metric === "minutes") return row.minutesMedian ?? UNREACHABLE_MINUTES;
   const share = shareAt(row, thresholdsFor(service).limited);
   return share === null ? null : 1 - share;
 }
 
-/** MapLibre colour expression over a numeric input, using the burden ramp. */
 export function stepExpression(input: unknown, breaks: readonly number[]): unknown[] {
   const expr: unknown[] = ["step", input, SEQ_RAMP[0]];
   breaks.forEach((b, i) => expr.push(b + 1e-9, SEQ_RAMP[i + 1]));

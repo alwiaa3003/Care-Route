@@ -8,7 +8,6 @@ import { useLatest } from "../lib/useLatest";
 import { BaseMap, firstSymbolLayerId, useMap } from "../map/BaseMap";
 import { BEYOND_BREAKS, MINUTE_BREAKS, UNREACHABLE_MINUTES, districtValue, metricInfo, stepExpression, tileShareField, type MetricKey } from "./metrics";
 
-/** Hexagons replace the district layer from this zoom (the API serves them from zoom 6). */
 export const HEX_MIN_ZOOM = 7;
 
 type DistrictProps = { id: number; name: string; stateId: number; state: string };
@@ -97,7 +96,6 @@ function InsightsLayers({ combo, metric, boundaries, rows, showClusters, selecti
   const clusterUrl = absoluteApiUrl(`/tiles/clusters/{z}/{x}/{y}.mvt${comboQuery(combo)}`);
   const initialUrls = useRef({ hexUrl, clusterUrl });
 
-  // Sources and layers (once).
   useEffect(() => {
     addHatchPattern(map);
     const before = firstSymbolLayerId(map);
@@ -335,7 +333,7 @@ function InsightsLayers({ combo, metric, boundaries, rows, showClusters, selecti
       ],
       { padding: 32, maxZoom: 9, duration: 700 },
     );
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- refit only when the target bounds change
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map, fitKey]);
 
   return null;

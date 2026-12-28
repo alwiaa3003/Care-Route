@@ -7,7 +7,6 @@ import pytest
 from careroute_pipeline import coverage, hdi
 from careroute_pipeline.clustering import label_cluster
 
-# Text laid out as pdfplumber extracts it from the 2024-25 edition, cut down to three states.
 PRIMARY_PAGE = """Table 1.
 NUMBER OF SUB-CENTRES, PHCs, CHCs FUNCTIONING IN RURAL & URBAN AREAS
 (As on 31st March 2025)
@@ -65,7 +64,6 @@ class TestParseStateTable:
     def test_titles_match_both_tables(self):
         assert hdi.PRIMARY_TITLE.search(PRIMARY_PAGE.replace("\n", " "))
         assert hdi.HOSPITAL_TITLE.search(HOSPITAL_PAGE.replace("\n", " "))
-        # The tribal-areas table has a similar title and must not be taken for Table 1.
         assert not hdi.PRIMARY_TITLE.search("NUMBER OF SUB-CENTRES, PHCs & CHCs FUNCTIONING in Tribal Areas")
 
 
@@ -85,7 +83,7 @@ def test_state_counts_combine_columns_with_their_sources():
     assert sc["table_ref"] == "Table 1, p. 137: rural 11068 + urban 18"
     assert sc["as_on"] == "2025-03-31" and sc["edition"] == "2024-25"
     dh = rows[("Andhra Pradesh", "district_hospital")]
-    assert dh["official_count"] == 11  # standalone 9 + 2 functioning as medical colleges; colleges not counted
+    assert dh["official_count"] == 11
     assert "functioning as medical college 2" in dh["table_ref"]
 
 
@@ -112,7 +110,7 @@ class TestCoverageUsesTheCounts:
         assert coverage._key("Andaman & Nicobar Islands") == coverage._key("Andaman and Nicobar Islands")
         assert coverage._key("The Dadra and Nagar Haveli and Daman and Diu") == \
             coverage._key("Dadra and Nagar Haveli and Daman and Diu")
-        assert coverage._key("Theni") == "theni"  # only a separate leading word "The" is dropped
+        assert coverage._key("Theni") == "theni"
 
     def test_categories_are_the_extracted_ones(self):
         assert coverage.OFFICIAL_CATEGORIES == tuple(hdi.CATEGORY_SOURCES)

@@ -1,5 +1,3 @@
-"""Paths, constants and the taxonomy shared with the TypeScript packages."""
-
 from __future__ import annotations
 
 import json
@@ -17,11 +15,8 @@ TAXONOMY_PATH = REPO_ROOT / "packages" / "shared" / "src" / "taxonomy.json"
 
 USER_AGENT = "CareRoute-data-pipeline/0.1 (open-source research project)"
 
-# Bounding box used for raster subsetting (covers mainland India, islands and
-# the full Survey of India national boundary). lon_min, lat_min, lon_max, lat_max
 INDIA_BBOX = (68.0, 6.0, 98.0, 38.0)
 
-# Coordinates with fewer decimal places than this are flagged as low precision.
 MIN_COORD_DECIMALS = 3
 
 
@@ -42,7 +37,6 @@ class Service:
 
 @lru_cache(maxsize=1)
 def taxonomy() -> dict:
-    """The shared taxonomy (cached; treat the returned dict as read-only)."""
     with TAXONOMY_PATH.open(encoding="utf-8") as fh:
         return json.load(fh)
 

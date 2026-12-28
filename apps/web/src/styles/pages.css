@@ -1,5 +1,3 @@
-/* ---- Home --------------------------------------------------------------------------------- */
-
 .home-hero {
   background: var(--accent-soft);
 }
@@ -97,8 +95,6 @@
   }
 }
 
-/* ---- Explore ------------------------------------------------------------------------------ */
-
 .explore {
   display: grid;
   grid-template-columns: minmax(22rem, 27rem) 1fr;
@@ -158,7 +154,6 @@
     height: auto;
   }
 
-  /* The panel's sections join the page grid so the map can sit between the search and the results. */
   .explore__panel {
     display: contents;
   }
@@ -231,8 +226,6 @@
 .filters__categories legend {
   margin-bottom: var(--space-1);
 }
-
-/* Search combobox */
 
 .search {
   position: relative;
@@ -319,8 +312,6 @@
   padding: var(--space-2) var(--space-3);
 }
 
-/* Consent */
-
 .consent {
   padding: var(--space-4);
   border-color: var(--brand);
@@ -344,8 +335,6 @@
   gap: var(--space-2);
   flex-wrap: wrap;
 }
-
-/* Recommendation cards */
 
 .recs {
   display: grid;
@@ -534,8 +523,6 @@
   padding-left: 1.1rem;
 }
 
-/* Browse list */
-
 .browse-list {
   list-style: none;
   margin: var(--space-2) 0 0;
@@ -588,8 +575,6 @@
   align-self: center;
 }
 
-/* Selected facility and comparison */
-
 .selected {
   padding: var(--space-3) var(--space-4);
   border-color: var(--brand);
@@ -604,7 +589,6 @@
   gap: var(--space-2);
 }
 
-/* Close buttons in panel heads: keep the icon full size next to a long title. */
 :is(.selected__head, .compare__head, .detail__head) .btn {
   flex: none;
   padding-inline: var(--space-3);
@@ -649,8 +633,6 @@
 .compare__note {
   margin: var(--space-2) 0 0;
 }
-
-/* Map markers */
 
 .origin-marker {
   width: 18px;
@@ -711,8 +693,6 @@
   color: var(--ink-2);
 }
 
-/* ---- Facility detail ---------------------------------------------------------------------- */
-
 .breadcrumb {
   margin-bottom: var(--space-4);
   color: var(--ink-2);
@@ -761,7 +741,6 @@
   font-weight: 600;
 }
 
-/* On a phone each service becomes a block: name and evidence on one line, the sources below. */
 @media (max-width: 600px) {
   .services-table thead {
     position: absolute;
@@ -838,8 +817,6 @@
   color: var(--caution-ink);
 }
 
-/* ---- Insights ----------------------------------------------------------------------------- */
-
 .page--wide {
   max-width: 84rem;
 }
@@ -862,12 +839,10 @@
   min-width: 10rem;
 }
 
-/* A select is as wide as its longest option; one long state name should not push the bar onto two rows. */
 .filter-bar .select {
   max-width: 13.5rem;
 }
 
-/* On narrow screens the controls wrap to several rows; pinned, they would cover most of the screen. */
 @media (max-width: 860px) {
   .filter-bar {
     position: static;
@@ -1073,8 +1048,6 @@
   width: 30%;
   vertical-align: middle !important;
 }
-
-/* ---- About -------------------------------------------------------------------------------- */
 
 .about .section {
   margin-top: var(--space-6);

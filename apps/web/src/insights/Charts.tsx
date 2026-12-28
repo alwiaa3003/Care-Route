@@ -19,12 +19,9 @@ import { formatCount, formatPeople, formatShare, shortStateName } from "../lib/f
 
 const ROW_HEIGHT = 26;
 const BAR_SIZE = 16;
-/** The "context" colour for bars that are not the focus of an emphasis view. */
 const MUTED_BAR = "#c3c9e8";
 
 const tick = { fill: INK_2, fontSize: 12 };
-
-// ---- States ranked by share within the benchmark --------------------------------------------------
 
 interface StateDatum {
   stateId: number;
@@ -56,15 +53,10 @@ function StateTooltip({ active, payload }: TooltipContentProps<number, string>) 
   );
 }
 
-/**
- * recharts drops a zero-width bar, and its value label with it, unless the bar has a custom shape. A share
- * of 0% is a finding, so keep the entry: Rectangle itself draws nothing for zero width.
- */
 function ZeroSafeBar(props: RectangleProps) {
   return <Rectangle {...props} radius={[0, 4, 4, 0]} />;
 }
 
-/** Value label at the end of a bar, drawn even for a zero-width bar (which recharts would otherwise skip). */
 function ShareLabel(props: { x?: number | string; y?: number | string; width?: number | string; height?: number | string; value?: unknown }) {
   const x = Number(props.x ?? 0) + Number(props.width ?? 0) + 4;
   const y = Number(props.y ?? 0) + Number(props.height ?? 0) / 2;
@@ -180,8 +172,6 @@ export function StateRankChart({
   );
 }
 
-// ---- Facilities by type ---------------------------------------------------------------------------
-
 function CountTooltip({ active, payload }: TooltipContentProps<number, string>) {
   const d = payload?.[0]?.payload as CountItem | undefined;
   if (!active || !d) return null;
@@ -253,8 +243,6 @@ export function CategoryChart({ items, where }: { items: CountItem[]; where: str
     />
   );
 }
-
-// ---- Evidence by service: thin segmented bars beside their figures --------------------------------
 
 const EV_KEYS = ["verified", "reported", "expected"] as const;
 const EV_NAMES = { verified: "Verified", reported: "Reported by source", expected: "Expected under norms" } as const;

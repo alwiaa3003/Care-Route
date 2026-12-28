@@ -1,10 +1,3 @@
-"""Run every pipeline step after ``download``, in dependency order, stopping at the first failure.
-
-Each step reads the previous steps' outputs from ``data/interim`` and ``data/processed``, so a step can
-also be re-run on its own with ``python -m careroute_pipeline <step>``. Downloads are kept separate:
-some sources must be fetched by hand (see docs/data-sources.md), and a full re-download is slow.
-"""
-
 from __future__ import annotations
 
 import logging
@@ -41,7 +34,7 @@ def _laqshya() -> None:
 def _hdi() -> None:
     from .hdi import build_hdi
 
-    build_hdi()  # without the hand-downloaded PDF this only warns, and coverage is reported as unknown
+    build_hdi()
 
 
 def _population() -> None:
@@ -68,9 +61,6 @@ def _load() -> None:
     load_all()
 
 
-# Order matters: facilities need boundaries and the OSM extract; LaQshya links to facilities; accessibility
-# needs facilities (with certifications) and population; clusters need accessibility and the official counts
-# (hdi); load needs everything.
 STEPS: list[tuple[str, Callable[[], None]]] = [
     ("boundaries", _boundaries),
     ("extract-osm", _extract_osm),
@@ -85,7 +75,6 @@ STEPS: list[tuple[str, Callable[[], None]]] = [
 
 
 def run_all(steps: list[tuple[str, Callable[[], None]]] | None = None) -> list[tuple[str, float]]:
-    """Run the steps in order and return how long each took (seconds). Raises on the first failure."""
     timings: list[tuple[str, float]] = []
     started = time.time()
     for name, step in steps or STEPS:
