@@ -9,18 +9,6 @@ All data is open or published by the Government of India: 121,927 facilities fro
 
 > CareRoute is an information tool, not medical advice. In an emergency, call **112** or **108**.
 
-## Documentation
-
-| Document | Contents |
-|---|---|
-| [PROJECT_REPORT.md](PROJECT_REPORT.md) | The project as a whole: problem, approach, results, evaluation |
-| [docs/methodology.md](docs/methodology.md) | How facilities, evidence, recommendations and access figures are produced, and how the travel model was validated |
-| [docs/data-sources.md](docs/data-sources.md) | Every source, its licence, and the one manual download step |
-| [docs/architecture.md](docs/architecture.md) | System, pipeline and database diagrams |
-| [docs/api.md](docs/api.md) | API reference |
-| [docs/limitations.md](docs/limitations.md) | What the results cannot tell you, and future work |
-| [docs/research/stage-1-feasibility-report.md](docs/research/stage-1-feasibility-report.md) | The original research and feasibility study |
-
 ## Stack
 
 React 19, TypeScript, Vite, MapLibre GL, Recharts and TanStack Query in the web app; Node 22, Express 5 and Zod in the API; PostgreSQL 17 with PostGIS 3.5; and a Python 3.11+ pipeline (pandas, GeoPandas, rasterio, scikit-image, scikit-learn, pyosmium and H3). Routing uses OSRM. Tests use Vitest, React Testing Library, Supertest and pytest.
@@ -53,9 +41,9 @@ npm run dev:api                # http://localhost:4000/api/v1/health
 npm run dev:web                # http://localhost:5173
 ```
 
-One source has to be downloaded by hand: *Health Dynamics of India (Infrastructure & Human Resources)*, MoHFW (2024–25 edition in use), used to check how completely the map covers public facilities. Save the PDF in `data/raw/hdi/` and run `python -m careroute_pipeline hdi`. The app works without it and says that coverage has not been assessed. See [docs/data-sources.md](docs/data-sources.md#manual-step-health-dynamics-of-india-202425).
+One source has to be downloaded by hand: *Health Dynamics of India (Infrastructure & Human Resources)*, MoHFW (2024–25 edition in use), used to check how completely the map covers public facilities. Get it in a browser from the statistics or documents section of mohfw.gov.in, save it as the only PDF in `data/raw/hdi/`, and run `python -m careroute_pipeline hdi`. The app works without it and says that coverage has not been assessed.
 
-**Routing** uses the public FOSSGIS OSRM servers by default (`ROUTING_PROVIDER=fossgis`): light use only, one request a second, queued by the API. Set `ROUTING_PROVIDER=none` to work offline with labelled straight-line estimates. For heavier use, self-host OSRM with `bash infra/osrm/prepare.sh` (needs a lot of memory; see the script's header) and `ROUTING_PROVIDER=selfhosted`.
+**Routing** uses the public FOSSGIS OSRM servers by default (`ROUTING_PROVIDER=fossgis`): light use only, one request a second, queued by the API. Set `ROUTING_PROVIDER=none` to work offline with labelled straight-line estimates. For heavier use, self-host OSRM with `bash infra/osrm/prepare.sh` (add `car` or `foot` for one profile) and `ROUTING_PROVIDER=selfhosted`. It needs Docker and the extract from `python -m careroute_pipeline download --only osm`. All-India preprocessing needs roughly 10-16 GB of memory for the car profile and more for foot, about 10-15 GB of disk per profile, and an hour or more per profile. Then start the routers with `docker compose --env-file .env -f infra/docker-compose.yml --profile routing up -d` and set `OSRM_CAR_URL=http://localhost:5001` and `OSRM_FOOT_URL=http://localhost:5002`.
 
 ## Checks
 
@@ -83,7 +71,6 @@ packages/shared/   Taxonomy, request schemas and response types shared by API an
 pipeline/          Python data pipeline and its tests
 db/migrations/     SQL migrations
 infra/             docker-compose for PostGIS and optional OSRM; OSRM preparation script
-docs/              Documentation
 data/              Downloads and pipeline outputs (git-ignored, reproducible)
 ```
 
@@ -98,6 +85,6 @@ data/              Downloads and pipeline outputs (git-ignored, reproducible)
 
 ## Data licences
 
-Facility data © OpenStreetMap contributors, under the ODbL 1.0. Derived analysis is released under the same licence. Population: WorldPop (CC BY 4.0). Travel friction: Malaria Atlas Project (CC BY 3.0). Boundaries: Survey of India, via DataMeet (CC0). Certifications: NHSRC LaQshya, a public government publication used with attribution. Basemap: OpenFreeMap and OpenMapTiles. Full attributions are in [docs/data-sources.md](docs/data-sources.md) and on the site's About page.
+Facility data © OpenStreetMap contributors, under the ODbL 1.0. Derived analysis is released under the same licence. Population: WorldPop (CC BY 4.0). Travel friction: Malaria Atlas Project (CC BY 3.0). Boundaries: Survey of India, via DataMeet (CC0). Certifications: NHSRC LaQshya, a public government publication used with attribution. Basemap: OpenFreeMap and OpenMapTiles. Full attributions are on the site's About page.
 
 The code is not yet published under an open-source licence (`UNLICENSED` in package.json). Choosing one is a decision for the project owner.
