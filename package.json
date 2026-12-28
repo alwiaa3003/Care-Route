@@ -19,6 +19,7 @@
     "db:migrate": "node-pg-migrate up -m db/migrations --envPath .env --migration-file-language sql",
     "db:migrate:down": "node-pg-migrate down -m db/migrations --envPath .env --migration-file-language sql",
     "db:migrate:test": "node scripts/migrate-test-db.mjs",
+    "deploy:db": "node scripts/deploy-db.mjs",
     "dev:api": "npm run dev -w @careroute/api",
     "dev:web": "npm run dev -w @careroute/web",
     "build": "npm run build -w @careroute/shared && npm run build -w @careroute/api && npm run build -w @careroute/web",

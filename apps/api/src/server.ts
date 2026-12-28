@@ -8,6 +8,7 @@ import { TravelService, createRoutingProvider } from "./routing/index.js";
 const config = loadConfig();
 const logger = createLogger(config.LOG_LEVEL);
 const db = createPool(config.DATABASE_URL);
+db.on("error", (err) => logger.warn({ err }, "idle database connection closed"));
 const travel = new TravelService(createRoutingProvider(config));
 const app = createApp({ db, travel, config, logger });
 

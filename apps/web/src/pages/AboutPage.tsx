@@ -232,6 +232,9 @@ export function AboutPage() {
             Server logs record the page path only, not your location, search terms or IP address.
           </li>
           <li>
+            The online site is hosted by Render, which, like any web host, handles your IP address to deliver the pages.
+          </li>
+          <li>
             When road routing uses the public OpenStreetMap routing service (FOSSGIS), CareRoute&apos;s server sends it a
             rounded version of your location (to about 100 m) to calculate the route.
           </li>

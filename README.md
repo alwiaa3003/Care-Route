@@ -45,12 +45,22 @@ One source has to be downloaded by hand: *Health Dynamics of India (Infrastructu
 
 **Routing** uses the public FOSSGIS OSRM servers by default (`ROUTING_PROVIDER=fossgis`): light use only, one request a second, queued by the API. Set `ROUTING_PROVIDER=none` to work offline with labelled straight-line estimates. For heavier use, self-host OSRM with `bash infra/osrm/prepare.sh` (add `car` or `foot` for one profile) and `ROUTING_PROVIDER=selfhosted`. It needs Docker and the extract from `python -m careroute_pipeline download --only osm`. All-India preprocessing needs roughly 10-16 GB of memory for the car profile and more for foot, about 10-15 GB of disk per profile, and an hour or more per profile. Then start the routers with `docker compose --env-file .env -f infra/docker-compose.yml --profile routing up -d` and set `OSRM_CAR_URL=http://localhost:5001` and `OSRM_FOOT_URL=http://localhost:5002`.
 
+## Deploying for free
+
+The online copy uses Neon Free for the database and Render Free for the API and the site, both in Singapore. `render.yaml` describes the two Render services.
+
+1. On Neon, create a project with Postgres 17 in Singapore. Copy the direct connection string (connection pooling off) into `.env` as `DEPLOY_DATABASE_URL`.
+2. Run `npm run deploy:db`. It makes a smaller copy of the local database (about 810 MB, with slightly simplified state and district boundaries), uploads it, and checks that the row counts match. It stops if the online database already has tables.
+3. On Render, choose New > Blueprint, select this repository, and paste the same connection string as `DATABASE_URL`.
+
+Render redeploys on every push to `main`. The free API sleeps after 15 minutes without visitors, so the next visit can take about a minute. If Render gives a service a different address from the one in `render.yaml`, update `CORS_ORIGIN` and `VITE_API_BASE` to match.
+
 ## Checks
 
 ```bash
 npm run lint                   # ESLint (TypeScript and React hooks rules)
 npm run typecheck              # shared, API and web
-npm test                       # shared (10), API (45, against TEST_DATABASE_URL), web (43)
+npm test                       # shared (10), API (45, against TEST_DATABASE_URL), web (50)
 npm run build                  # shared, API and web production builds
 npm run db:migrate:test        # create and migrate the test database used by the API tests
 
@@ -70,6 +80,8 @@ apps/web/          React web app (Explore, Insights, facility pages, About)
 packages/shared/   Taxonomy, request schemas and response types shared by API and web
 pipeline/          Python data pipeline and its tests
 db/migrations/     SQL migrations
+scripts/           Test database setup and online database upload
+render.yaml        Render services for the online copy
 infra/             docker-compose for PostGIS and optional OSRM; OSRM preparation script
 data/              Downloads and pipeline outputs (git-ignored, reproducible)
 ```

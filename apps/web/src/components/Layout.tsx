@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { EmergencyStrip } from "./Emergency";
 import { BrandMark, CloseIcon, MenuIcon } from "./Icons";
+import { WakeNotice } from "./WakeNotice";
 
 const NAV = [
   { to: "/", label: "Home", end: true },
@@ -50,6 +51,7 @@ export function Layout() {
           </nav>
         </div>
       </header>
+      <WakeNotice />
       <main id="main" tabIndex={-1}>
         <Outlet />
       </main>

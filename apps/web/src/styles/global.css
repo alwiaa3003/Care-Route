@@ -687,6 +687,16 @@ table {
   color: var(--brand-strong);
 }
 
+.wake-notice {
+  width: 100%;
+  max-width: var(--content-width);
+  margin: 0 auto;
+}
+
+.wake-notice .note {
+  margin: var(--space-3) var(--space-4);
+}
+
 .note__icon {
   flex: none;
   width: 1.1rem;
