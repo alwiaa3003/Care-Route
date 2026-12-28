@@ -16,7 +16,7 @@ const envSchema = z.object({
   ROUTING_PROVIDER: z.enum(["selfhosted", "fossgis", "none"]).default("fossgis"),
   OSRM_CAR_URL: z.string().url().default("https://routing.openstreetmap.de/routed-car"),
   OSRM_FOOT_URL: z.string().url().default("https://routing.openstreetmap.de/routed-foot"),
-  ROUTING_USER_AGENT: z.string().min(5).default("CareRoute/0.1 (open-source healthcare accessibility project)"),
+  ROUTING_USER_AGENT: z.string().min(5).default("CareRoute/0.1 (portfolio project, healthcare accessibility)"),
   ROUTING_TIMEOUT_MS: z.coerce.number().int().min(500).max(30_000).default(8_000),
 });
 

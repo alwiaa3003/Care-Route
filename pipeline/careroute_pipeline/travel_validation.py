@@ -19,7 +19,7 @@ from .grid import Grid, interim, read_raster
 log = logging.getLogger(__name__)
 
 DEFAULT_OSRM = "https://routing.openstreetmap.de/routed-car"
-DEFAULT_USER_AGENT = "CareRoute/0.1 (open-source healthcare accessibility project)"
+DEFAULT_USER_AGENT = "CareRoute/0.1 (portfolio project, healthcare accessibility)"
 BANDS = [(5, 30), (30, 60), (60, 120), (120, 180)]
 WINDOW_CELLS = 150
 MAX_SNAP_M = 2_000

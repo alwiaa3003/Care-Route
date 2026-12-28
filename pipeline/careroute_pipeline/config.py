@@ -13,7 +13,7 @@ INTERIM_DIR = DATA_DIR / "interim"
 PROCESSED_DIR = DATA_DIR / "processed"
 TAXONOMY_PATH = REPO_ROOT / "packages" / "shared" / "src" / "taxonomy.json"
 
-USER_AGENT = "CareRoute-data-pipeline/0.1 (open-source research project)"
+USER_AGENT = "CareRoute-data-pipeline/0.1 (portfolio project, healthcare accessibility)"
 
 INDIA_BBOX = (68.0, 6.0, 98.0, 38.0)
 
