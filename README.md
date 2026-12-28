@@ -1,5 +1,7 @@
 # CareRoute
 
+**Live site: https://careroute-india.onrender.com** (the first visit can take about a minute while the free server wakes up)
+
 CareRoute helps women in India find healthcare, and shows where access to it is missing. It has two parts:
 
 - **Explore Healthcare.** Search for maternity care, gynaecology, obstetrics, diagnostics, cervical or breast screening, emergency or general care near a place or your location. CareRoute shows a few options with road travel times and says how strong the evidence is that each facility offers the service. There is no "best" score: a closer facility may have weaker confirmation than one farther away.
