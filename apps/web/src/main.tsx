@@ -1,5 +1,4 @@
-import "@fontsource-variable/public-sans";
-import "@fontsource-variable/source-serif-4";
+import "@fontsource-variable/anek-latin";
 import "./styles/global.css";
 import "./styles/pages.css";
 import { QueryClientProvider } from "@tanstack/react-query";

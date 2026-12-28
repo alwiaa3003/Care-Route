@@ -20,7 +20,7 @@ import { formatCount, formatPeople, formatShare, shortStateName } from "../lib/f
 const ROW_HEIGHT = 26;
 const BAR_SIZE = 16;
 /** The "context" colour for bars that are not the focus of an emphasis view. */
-const MUTED_BAR = "#c9dcd9";
+const MUTED_BAR = "#c3c9e8";
 
 const tick = { fill: INK_2, fontSize: 12 };
 
@@ -123,7 +123,7 @@ export function StateRankChart({
                   orientation="top"
                 />
                 <YAxis type="category" dataKey="label" width={150} tick={tick} axisLine={false} tickLine={false} interval={0} />
-                <Tooltip content={(p) => <StateTooltip {...(p as TooltipContentProps<number, string>)} />} cursor={{ fill: "rgba(29,27,24,0.04)" }} />
+                <Tooltip content={(p) => <StateTooltip {...(p as TooltipContentProps<number, string>)} />} cursor={{ fill: "rgba(26,31,75,0.05)" }} />
                 <Bar
                   dataKey="share"
                   barSize={BAR_SIZE}
@@ -217,7 +217,7 @@ export function CategoryChart({ items, where }: { items: CountItem[]; where: str
                 orientation="top"
               />
               <YAxis type="category" dataKey="label" width={210} tick={tick} axisLine={false} tickLine={false} interval={0} />
-              <Tooltip content={(p) => <CountTooltip {...(p as TooltipContentProps<number, string>)} />} cursor={{ fill: "rgba(29,27,24,0.04)" }} />
+              <Tooltip content={(p) => <CountTooltip {...(p as TooltipContentProps<number, string>)} />} cursor={{ fill: "rgba(26,31,75,0.05)" }} />
               <Bar dataKey="count" fill={CHART_1} barSize={BAR_SIZE} radius={[0, 4, 4, 0]} isAnimationActive={false}>
                 <LabelList
                   dataKey="count"

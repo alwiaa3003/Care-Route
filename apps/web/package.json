@@ -12,8 +12,7 @@
   },
   "dependencies": {
     "@careroute/shared": "0.1.0",
-    "@fontsource-variable/public-sans": "^6.0.0",
-    "@fontsource-variable/source-serif-4": "^6.0.0",
+    "@fontsource-variable/anek-latin": "^6.0.1",
     "@tanstack/react-query": "^5.108.10",
     "maplibre-gl": "^6.23.1",
     "react": "^19.3.1",

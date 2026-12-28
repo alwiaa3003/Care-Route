@@ -21,13 +21,13 @@ export const ACCESS_COLORS: Record<AccessClass, string> = {
 /** Sequential burden ramp, light (near zero) to dark (most). */
 export const SEQ_RAMP = ["#fbe2d9", "#f0b9a4", "#df8d6d", "#c76239", "#a24112", "#732b09"] as const;
 
-export const CHART_1 = "#2b7a73";
-export const CHART_GRID = "#ebe6de";
-export const CHART_AXIS = "#c9c1b4";
-export const INK = "#1d1b18";
-export const INK_2 = "#5f5a53";
+export const CHART_1 = "#2b3a9e";
+export const CHART_GRID = "#e3e6f4";
+export const CHART_AXIS = "#a3aad2";
+export const INK = "#1a1f4b";
+export const INK_2 = "#4a4f78";
 export const SURFACE = "#ffffff";
-export const BRAND = "#1d5c57";
-export const ROUTE_COLOR = "#1d5c57";
-export const ORIGIN_COLOR = "#1d1b18";
+export const BRAND = "#2b3a9e";
+export const ROUTE_COLOR = "#2b3a9e";
+export const ORIGIN_COLOR = "#1a1f4b";
 export const CLUSTER_LINE = { underserved: "#5b1f05", data_gap: "#5f5a53" } as const;

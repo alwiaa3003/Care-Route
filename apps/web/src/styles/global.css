@@ -34,8 +34,9 @@ h4 {
 
 h1,
 h2 {
-  font-family: var(--font-serif);
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.12;
   letter-spacing: -0.01em;
 }
 
@@ -198,8 +199,8 @@ table {
 }
 
 .site-header {
-  background: var(--paper);
-  border-bottom: 1px solid var(--line);
+  background: var(--brand-strong);
+  border-bottom: var(--header-rule) solid var(--accent);
   position: sticky;
   top: 0;
   z-index: 20;
@@ -209,7 +210,7 @@ table {
   max-width: var(--content-width);
   margin: 0 auto;
   padding: 0 var(--space-4);
-  min-height: var(--header-height);
+  min-height: calc(var(--header-height) - var(--header-rule));
   display: flex;
   align-items: center;
   gap: var(--space-5);
@@ -219,16 +220,16 @@ table {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-size: var(--text-xl);
-  font-weight: 650;
-  color: var(--ink);
+  font-weight: 700;
+  color: #fff;
   text-decoration: none;
   letter-spacing: -0.01em;
 }
 
 .brand:hover {
-  color: var(--ink);
+  color: #fff;
 }
 
 .brand__mark {
@@ -251,27 +252,41 @@ table {
 
 .site-nav a {
   display: block;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
-  color: var(--ink-2);
+  padding: var(--space-2) var(--space-4);
+  border-radius: 999px;
+  color: var(--on-brand-2);
   text-decoration: none;
   font-weight: 550;
   font-size: var(--text-sm);
 }
 
 .site-nav a:hover {
-  color: var(--ink);
-  background: var(--surface-sunken);
+  color: #fff;
+  background: var(--brand);
 }
 
 .site-nav a[aria-current="page"] {
-  color: var(--brand-strong);
-  background: var(--brand-wash);
+  color: var(--ink);
+  background: var(--accent);
+}
+
+.site-header .nav-toggle:hover {
+  background: var(--brand);
+  color: #fff;
+}
+
+/* The indigo focus ring would vanish on the indigo header and footer. */
+.site-header :focus-visible,
+.site-footer :focus-visible {
+  outline-color: var(--accent);
 }
 
 .site-header .nav-toggle {
   display: none;
   margin-left: auto;
+  background: transparent;
+  border-color: var(--on-brand-line);
+  color: #fff;
 }
 
 @media (max-width: 760px) {
@@ -285,8 +300,8 @@ table {
     top: 100%;
     left: 0;
     right: 0;
-    background: var(--paper);
-    border-bottom: 1px solid var(--line);
+    background: var(--brand-strong);
+    border-bottom: var(--header-rule) solid var(--accent);
     padding: var(--space-2) var(--space-4) var(--space-4);
   }
 
@@ -304,10 +319,9 @@ table {
 }
 
 .site-footer {
-  border-top: 1px solid var(--line);
-  background: var(--surface-sunken);
+  background: var(--brand-strong);
   font-size: var(--text-sm);
-  color: var(--ink-2);
+  color: var(--on-brand);
 }
 
 .site-footer__inner {
@@ -322,8 +336,17 @@ table {
 .site-footer h2 {
   font-family: var(--font-sans);
   font-size: var(--text-sm);
-  font-weight: 650;
+  font-weight: 700;
+  color: var(--on-brand);
   margin-bottom: var(--space-2);
+}
+
+.site-footer :is(a, .muted) {
+  color: var(--on-brand);
+}
+
+.site-footer a:hover {
+  color: #fff;
 }
 
 .site-footer ul {
@@ -399,7 +422,7 @@ table {
 @media (max-width: 700px) {
   .grid-2,
   .grid-3 {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -413,6 +436,12 @@ table {
 
 .card--flat {
   box-shadow: none;
+}
+
+/* On reading pages cards are flat tinted blocks; emergency cards keep their own colours. */
+.page .card:not(.emergency-card) {
+  border: 0;
+  background: var(--surface-sunken);
 }
 
 .card h3 {
@@ -435,8 +464,8 @@ table {
   justify-content: center;
   gap: var(--space-2);
   min-height: 2.5rem;
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-sm);
+  padding: var(--space-2) 1.25rem;
+  border-radius: 999px;
   border: 1px solid var(--line-strong);
   background: var(--surface);
   color: var(--ink);
@@ -495,13 +524,13 @@ table {
 
 .btn--sm {
   min-height: 2rem;
-  padding: var(--space-1) var(--space-3);
+  padding: var(--space-1) 1.25rem;
   font-size: var(--text-xs);
 }
 
 .btn--lg {
   min-height: 3rem;
-  padding: var(--space-3) var(--space-5);
+  padding: var(--space-3) 1.25rem;
   font-size: var(--text-md);
 }
 
@@ -562,7 +591,7 @@ table {
 .segmented {
   display: inline-flex;
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
+  border-radius: 999px;
   overflow: hidden;
   background: var(--surface);
 }
@@ -666,7 +695,7 @@ table {
 
 .note--info {
   background: var(--brand-wash);
-  border-color: #c5dcd6;
+  border-color: var(--line);
   color: var(--brand-strong);
 }
 
@@ -742,7 +771,7 @@ table {
 
 .badge--road {
   background: var(--brand-wash);
-  border-color: #c5dcd6;
+  border-color: var(--line);
   color: var(--brand-strong);
 }
 
@@ -969,11 +998,12 @@ dl.facts dd {
 .meter {
   height: 8px;
   border-radius: 999px;
-  background: var(--seq-1);
+  background: var(--chart-track);
   overflow: hidden;
 }
 
 .meter__fill {
+  display: block;
   height: 100%;
   border-radius: 999px;
   background: var(--chart-1);
@@ -999,8 +1029,7 @@ dl.facts dd {
 }
 
 .stat {
-  background: var(--surface);
-  border: 1px solid var(--line);
+  background: var(--accent-wash);
   border-radius: var(--radius);
   padding: var(--space-4) var(--space-5);
 }
@@ -1012,8 +1041,9 @@ dl.facts dd {
 }
 
 .stat__value {
+  font-family: var(--font-display);
   font-size: var(--text-2xl);
-  font-weight: 650;
+  font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.01em;
 }
@@ -1032,10 +1062,15 @@ dl.facts dd {
 
 .chart-card header {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-3);
   margin-bottom: var(--space-3);
+}
+
+.chart-card header > div {
+  min-width: 0;
 }
 
 .chart-card h3 {
